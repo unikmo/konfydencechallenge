@@ -2,7 +2,7 @@ name: Konfydence production editorial E2E (read-only)
 on:
   pull_request:
     branches: [main]
-    paths: [scripts/qa-challenge-production.py, .github/workflows/editorial-live-e2e.yml]
+    paths: [app/**, components/**, lib/lockscreens/**, scripts/qa-challenge-production.py, scripts/qa-institutional-wallpaper.py, .github/workflows/editorial-live-e2e.yml, package.json, package-lock.json]
   workflow_dispatch:
 permissions:
   contents: read
@@ -19,8 +19,45 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install playwright==1.56.0
       - run: python -m playwright install --with-deps chromium
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Build candidate (no production secrets or migrations)
+        if: github.event_name == 'pull_request'
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/konfydence
+          DIRECT_URL: postgresql://postgres:postgres@127.0.0.1:5432/konfydence
+          AUTH_SECRET: ci-only-not-a-production-secret
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3211
+        run: |
+          npm ci
+          npm run build
+      - name: Verify candidate journeys and wallpaper downloads
+        if: github.event_name == 'pull_request'
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/konfydence
+          AUTH_SECRET: ci-only-not-a-production-secret
+          NEXT_PUBLIC_APP_URL: http://127.0.0.1:3211
+          KONFYDENCE_URL: http://127.0.0.1:3211
+        run: |
+          npm run start -- --hostname 127.0.0.1 -p 3211 > /tmp/konfydence-candidate.log 2>&1 &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "$KONFYDENCE_URL/" >/dev/null; then break; fi
+            sleep 1
+          done
+          python scripts/qa-challenge-production.py
+          python scripts/qa-institutional-wallpaper.py
       - name: Test public production without creating sessions or purchases
-        run: python scripts/qa-challenge-production.py
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          KONFYDENCE_URL: https://konfydence.com
+        run: |
+          python scripts/qa-challenge-production.py
+          python scripts/qa-institutional-wallpaper.py
       - name: Upload browser screenshots and report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
