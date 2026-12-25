@@ -33,7 +33,7 @@ export function InstitutionalLanding({de=false}:{de?:boolean}) {
       </div>
       <div className="ki-hero-visual">
         <div className="ki-mini-phone photo-phone">
-          <Image src="/hero/konfydence-hero-mother-daughter.jpg" alt={t(de,"Illustrative personal photo wallpaper","Beispiel für ein persönliches Hintergrundfoto")} width={1920} height={1280} />
+          <Image src="/hero/konfydence-hero-mother-daughter.jpg" alt={t(de,"Illustrative personal photo wallpaper","Beispiel für ein persönliches Hintergrundfoto")} width={1920} height={1280} unoptimized loading="eager" />
           <span aria-hidden="true" className="ki-mini-clock">9:41<small>{t(de,"Sunday, October 17","Sonntag, 17. Oktober")}</small></span>
           <div className="ki-mini-nudge"><strong>{t(de,"A code from your bank?","Ein Code von deiner Bank?")}</strong><span>{t(de,"Call the number on your card.","Ruf die Nummer auf deiner Karte an.")}</span><small>konfydence.com</small></div>
         </div>

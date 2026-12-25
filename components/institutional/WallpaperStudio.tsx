@@ -23,7 +23,7 @@ function writeWrapped(ctx: CanvasRenderingContext2D, text: string, x: number, y:
   return offset;
 }
 
-const sampleArt = "/lockscreens/home/phone/21.png";
+const sampleArt = "/brand/lockscreen-mascot-source.png";
 const samplePhoto = "/hero/konfydence-hero-mother-daughter.jpg";
 const translate = (de: boolean, en: string, deutsch: string) => de ? deutsch : en;
 
