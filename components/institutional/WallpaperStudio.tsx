@@ -35,7 +35,8 @@ export function WallpaperStudio({ de = false, currentReminder }: { de?: boolean;
   const [photo, setPhoto] = useState("");
   const [previewNotifications, setPreviewNotifications] = useState(false);
   const [error, setError] = useState("");
-  const [ready, setReady] = useState(false);
+  const [rendered, setRendered] = useState<{mode:WallpaperMode;format:PhoneFormat;position:ReminderPosition;prompt:number;photo:string;currentReminder?:{hook:string;action:string}} | null>(null);
+  const ready=!!rendered && rendered.mode===mode && rendered.format===format && rendered.position===position && rendered.prompt===prompt && rendered.photo===photo && rendered.currentReminder===currentReminder;
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const uploadSequence = useRef(0);
   const {width, height, panel} = wallpaperLayout(format, position);
@@ -85,9 +86,9 @@ export function WallpaperStudio({ de = false, currentReminder }: { de?: boolean;
       y=writeWrapped(ctx,action,panel.x+padding,y+10,max,actionSize+7);
       ctx.fillStyle="#d6e4d9";ctx.font="500 23px Arial, sans-serif";
       ctx.fillText("konfydence.com", panel.x+padding, Math.min(y+10,panel.y+panel.height-29));
-      setReady(true);
+      setRendered({mode,format,position,prompt,photo,currentReminder});setError("");
     };
-    img.onload=draw; img.onerror=()=>{if (!cancelled) {setError(translate(de,"The image could not be opened. Try another JPEG, PNG or WebP.","Das Bild konnte nicht geöffnet werden. Versuche JPEG, PNG oder WebP."));setReady(false);}};
+    img.onload=draw; img.onerror=()=>{if (!cancelled) {setError(translate(de,"The image could not be opened. Try another JPEG, PNG or WebP.","Das Bild konnte nicht geöffnet werden. Versuche JPEG, PNG oder WebP."));setRendered(null);}};
     img.src=mode==="photo"?(photo||samplePhoto):sampleArt;
     return ()=>{cancelled=true;};
   },[mode,format,position,prompt,photo,width,height,panel.x,panel.y,panel.width,panel.height,de,currentReminder]);
@@ -98,7 +99,7 @@ export function WallpaperStudio({ de = false, currentReminder }: { de?: boolean;
     setError("");
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>20*1024*1024){setError(translate(de,"Choose a JPEG, PNG or WebP up to 20 MB.","Wähle JPEG, PNG oder WebP bis 20 MB."));return;}
     const reader=new FileReader();
-    reader.onload=()=>{if(sequence===uploadSequence.current && typeof reader.result==="string"){setPhoto(reader.result);setReady(false);setMode("photo");}};
+    reader.onload=()=>{if(sequence===uploadSequence.current && typeof reader.result==="string"){setPhoto(reader.result);setMode("photo");}};
     reader.onerror=()=>{if(sequence===uploadSequence.current)setError(translate(de,"Could not read the photo.","Das Foto konnte nicht gelesen werden."));};reader.readAsDataURL(file);
   }
 
@@ -112,22 +113,22 @@ export function WallpaperStudio({ de = false, currentReminder }: { de?: boolean;
       <fieldset>
         <legend>{translate(de,"1. Choose your wallpaper","1. Wähle dein Hintergrundbild")}</legend>
         <div className="ki-segment">
-          <button aria-pressed={mode==="photo"} onClick={()=>{if(mode!=="photo"||position!=="lower"){setReady(false);setMode("photo");setPosition("lower");}}}>{translate(de,"Keep your photo","Dein eigenes Foto")}</button>
-          <button aria-pressed={mode==="artwork"} onClick={()=>{if(mode!=="artwork"||position!=="middle"){setReady(false);setMode("artwork");setPosition("middle");}}}>{translate(de,"Konfydence artwork","Konfydence-Motiv")}</button>
+          <button aria-pressed={mode==="photo"} onClick={()=>{if(mode!=="photo"||position!=="lower"){setMode("photo");setPosition("lower");}}}>{translate(de,"Keep your photo","Dein eigenes Foto")}</button>
+          <button aria-pressed={mode==="artwork"} onClick={()=>{if(mode!=="artwork"||position!=="middle"){setMode("artwork");setPosition("middle");}}}>{translate(de,"Konfydence artwork","Konfydence-Motiv")}</button>
         </div>
       </fieldset>
       {mode==="photo" && <div>
         <label htmlFor="ki-photo">{translate(de,"Choose your own photo (optional)","Eigenes Foto wählen (optional)")}</label>
         <input id="ki-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>choosePhoto(e.target.files?.[0])}/>
         <p className="ki-small">{translate(de,"Your photo stays in this browser. Nothing is uploaded or stored on our servers.","Dein Foto bleibt in diesem Browser. Es wird nicht hochgeladen oder auf unseren Servern gespeichert.")}</p>
-        {photo && <button className="ki-text-button" onClick={()=>{uploadSequence.current++;setPhoto("");setReady(false);}}>{translate(de,"Remove photo","Foto entfernen")}</button>}
+        {photo && <button className="ki-text-button" onClick={()=>{uploadSequence.current++;setPhoto("");}}>{translate(de,"Remove photo","Foto entfernen")}</button>}
       </div>}
       {!currentReminder && <><label htmlFor="ki-prompt">{translate(de,"2. Choose a reminder","2. Wähle einen Hinweis")}</label>
-      <select id="ki-prompt" value={prompt} onChange={e=>{setReady(false);setPrompt(Number(e.target.value));}}>{prompts.map((p,i)=><option key={p.label} value={i}>{de?p.deLabel:p.label}</option>)}</select></>}
+      <select id="ki-prompt" value={prompt} onChange={e=>{setPrompt(Number(e.target.value));}}>{prompts.map((p,i)=><option key={p.label} value={i}>{de?p.deLabel:p.label}</option>)}</select></>}
       <label htmlFor="ki-format">{translate(de,"3. Choose a screen format","3. Wähle ein Bildschirmformat")}</label>
-      <select id="ki-format" value={format} onChange={e=>{setReady(false);setFormat(e.target.value as PhoneFormat);}}>{Object.entries(phoneFormats).map(([key,f])=><option value={key} key={key}>{f.label} ({f.width} × {f.height})</option>)}</select>
+      <select id="ki-format" value={format} onChange={e=>{setFormat(e.target.value as PhoneFormat);}}>{Object.entries(phoneFormats).map(([key,f])=><option value={key} key={key}>{f.label} ({f.width} × {f.height})</option>)}</select>
       <label htmlFor="ki-position">{translate(de,"4. Position the reminder","4. Positioniere den Hinweis")}</label>
-      <select id="ki-position" value={position} onChange={e=>{setReady(false);setPosition(e.target.value as ReminderPosition);}}><option value="middle">{translate(de,"Middle · room for notifications","Mitte · Platz für Mitteilungen")}</option><option value="lower">{translate(de,"Lower · more photo visible","Unten · mehr vom Foto sichtbar")}</option></select>
+      <select id="ki-position" value={position} onChange={e=>{setPosition(e.target.value as ReminderPosition);}}><option value="middle">{translate(de,"Middle · room for notifications","Mitte · Platz für Mitteilungen")}</option><option value="lower">{translate(de,"Lower · more photo visible","Unten · mehr vom Foto sichtbar")}</option></select>
       <label className="ki-check"><input type="checkbox" checked={previewNotifications} onChange={e=>setPreviewNotifications(e.target.checked)}/>{translate(de,"Show example notifications","Beispiel-Mitteilungen anzeigen")}</label>
       <button className="k-button ki-download" disabled={!ready} onClick={save}>{currentReminder ? translate(de,"Download your current reminder","Aktuellen Hinweis herunterladen") : translate(de,"Download your sample","Beispiel herunterladen")}</button>
       {error && <p role="alert">{error}</p>}
