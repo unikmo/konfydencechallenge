@@ -14,6 +14,10 @@ export default function KontaktPage() {
 }
 
 const HEADINGS: Record<string, { title: string; intro: string }> = {
+  "institution-pilot": { title: "Institutionelle Demo anfragen", intro: "Nennt eure Organisation, Zielgruppe, ungefähre Teilnehmerzahl und Ziele. Keine personenbezogenen Daten von Teilnehmenden angeben." },
+  "institution-workplace": { title: "Angebot für Unternehmen", intro: "Nennt eure Organisation, Zielgruppe, ungefähre Teilnehmerzahl und Ziele. Keine personenbezogenen Daten von Teilnehmenden angeben." },
+  "institution-schools": { title: "Angebot für Schulen", intro: "Nennt eure Organisation, Zielgruppe, ungefähre Teilnehmerzahl und Ziele. Keine personenbezogenen Daten von Teilnehmenden angeben." },
+  "institution-members": { title: "Mitglieder- und Gemeinschaftsprogramm", intro: "Nennt eure Organisation, Zielgruppe, ungefähre Teilnehmerzahl und Ziele. Keine personenbezogenen Daten von Teilnehmenden angeben." },
   "schools-teams": {
     title: "Konfydence für eure Schule oder euer Unternehmen",
     intro: "Beschreibt kurz eure Zielgruppe und die wichtigsten Risiken. Wir besprechen mit euch, welche Übungen und Pilotprojekte für eure Schule, Hochschule oder euer Unternehmen geeignet sind.",
@@ -52,7 +56,7 @@ function KontaktForm() {
   const searchParams = useSearchParams();
   const topic = searchParams.get("topic") || "general";
   const heading = HEADINGS[topic] ?? HEADINGS.general;
-  const isOrg = topic === "schools-teams" || topic === "organization" || topic.startsWith("lockscreens-school") || topic.startsWith("lockscreens-workplace");
+  const isOrg = topic.startsWith("institution-") || topic === "schools-teams" || topic === "organization" || topic.startsWith("lockscreens-school") || topic.startsWith("lockscreens-workplace");
 
   const [formData, setFormData] = useState({ name: "", email: "", organization: "", seatCount: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
@@ -108,11 +112,11 @@ function KontaktForm() {
             <label>E-Mail-Adresse<input type="email" name="email" value={formData.email} onChange={handleChange} required autoComplete="email" /></label>
             <label>
               {topic === "travel-check-in" ? "Reisesituation " : "Organisation "}
-              <small>optional</small>
-              <input name="organization" value={formData.organization} onChange={handleChange} autoComplete="organization" />
+              {!isOrg && <small>optional</small>}
+              <input name="organization" required={isOrg} value={formData.organization} onChange={handleChange} autoComplete="organization" />
             </label>
             {isOrg ? (
-              <label>Ungefähre Zahl der Schüler bzw. Mitarbeitenden<input type="number" min="1" name="seatCount" value={formData.seatCount} onChange={handleChange} placeholder="z. B. 500" /></label>
+              <label>Ungefähre Teilnehmerzahl<input type="number" min="1" name="seatCount" value={formData.seatCount} onChange={handleChange} placeholder="z. B. 500" /></label>
             ) : null}
             <label>Nachricht<textarea name="message" value={formData.message} onChange={handleChange} required rows={6} /></label>
             <label className="kc-form-consent">

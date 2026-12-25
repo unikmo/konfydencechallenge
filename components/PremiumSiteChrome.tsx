@@ -20,6 +20,8 @@ const EN_TO_DE: Record<string, string> = {
   "/terms-of-service": "/de/agb",
   "/imprint": "/de/impressum",
   "/pricing": "/de/pricing",
+  "/pricing/personal": "/de/pricing/personal",
+  "/lockscreens/classic": "/de/lockscreens/classic",
   "/faq": "/de/faq",
   "/challenge": "/de/challenge",
   "/challenge/register": "/de/challenge/registrieren",
@@ -64,8 +66,8 @@ function KonfydenceLogo() {
 }
 
 export function PremiumHeader({
-  ctaHref = "/challenge/travelsafe/start?mode=diagnostic",
-  ctaLabel = "Get started",
+  ctaHref = "/contact?topic=institution-pilot",
+  ctaLabel = "Request a demo",
 }: {
   ctaHref?: string;
   ctaLabel?: string;
@@ -77,26 +79,24 @@ export function PremiumHeader({
         <KonfydenceLogo />
       </Link>
       <nav className="k-nav-links" aria-label="Primary navigation">
-        <Link href="/challenge">Challenges</Link>
-        <Link href="/travelsafe">TravelSafe</Link>
+        <Link href="/#how-it-works">How it works</Link>
+        <Link href="/#who-we-protect">Who we protect</Link>
         <Link href="/lockscreens">Lockscreens</Link>
-        <Link href="/comasy">For business</Link>
         <Link href="/pricing">Pricing</Link>
+        <Link href="/pilot">Pilots</Link>
         <Link href="/faq">FAQ</Link>
-        <Link href="/pilot">Schools &amp; Teams</Link>
-        <Link href="/free-scam-safety-pack">Resources</Link>
       </nav>
       <details className="k-mobile-menu">
         <summary aria-label="Open navigation">Menu</summary>
         <nav aria-label="Mobile navigation">
-          <Link href="/challenge">Challenges</Link>
-          <Link href="/travelsafe">TravelSafe</Link>
+          <Link href="/#how-it-works">How it works</Link>
+          <Link href="/#who-we-protect">Who we protect</Link>
           <Link href="/lockscreens">Lockscreens</Link>
-          <Link href="/comasy">CoMaSy for business</Link>
-          <Link href="/comasy/pilot">Request a pilot</Link>
           <Link href="/pricing">Pricing</Link>
+          <Link href="/pilot">Pilots</Link>
           <Link href="/faq">FAQ</Link>
           <Link href="/contact">Contact</Link>
+          <Link href="/challenge">Individual challenges</Link>
         </nav>
       </details>
       <div className="k-nav-actions">
@@ -113,14 +113,14 @@ export function PremiumFooter() {
       <div className="k-shell k-footer-inner">
         <div>
           <Link href="/" className="k-brand" aria-label="Konfydence home"><KonfydenceLogo /></Link>
-          <p>Confidence under pressure.</p>
+          <p>Make spotting a scam second nature.</p>
         </div>
         <nav aria-label="Footer navigation">
           <Link href="/challenge">Challenges</Link>
           <Link href="/travelsafe">TravelSafe</Link>
           <Link href="/lockscreens">Lockscreens</Link>
           <Link href="/pricing">Pricing</Link>
-          <Link href="/pilot">Schools &amp; Teams pilots</Link>
+          <Link href="/pilot">Institutional pilots</Link>
           <Link href="/comasy">CoMaSy</Link>
           <Link href="/comasy/security">CoMaSy security</Link>
           <Link href="/gift">Gift a challenge</Link>
@@ -159,8 +159,8 @@ export function PremiumPage({
 // German navigation and footer, with links to published German pages.
 
 export function PremiumHeaderDe({
-  ctaHref = "/de/challenge/family/start?mode=diagnostic",
-  ctaLabel = "Kostenlos starten",
+  ctaHref = "/de/kontakt?topic=institution-pilot",
+  ctaLabel = "Demo anfragen",
 }: {
   ctaHref?: string;
   ctaLabel?: string;
@@ -172,24 +172,24 @@ export function PremiumHeaderDe({
         <KonfydenceLogo />
       </Link>
       <nav className="k-nav-links" aria-label="Hauptnavigation">
-        <Link href="/de/challenge">Challenges</Link>
-        <Link href="/de/comasy">Für Unternehmen</Link>
+        <Link href="/de#how-it-works">So funktioniert es</Link>
+        <Link href="/de#who-we-protect">Für wen</Link>
         <Link href="/de/lockscreens">Lockscreens</Link>
         <Link href="/de/pricing">Preise</Link>
+        <Link href="/de/pilot">Pilotprojekte</Link>
         <Link href="/de/faq">FAQ</Link>
-        <Link href="/de/pilot">Für Schulen &amp; Unternehmen</Link>
       </nav>
       <details className="k-mobile-menu">
         <summary aria-label="Navigation öffnen">Menü</summary>
-        <nav aria-label="Mobile Navigation">
-          <Link href="/de/comasy">CoMaSy für Unternehmen</Link>
-          <Link href="/de/comasy/methodik">Methodik</Link>
-          <Link href="/de/comasy/pilotprojekt">Pilotprojekt anfragen</Link>
-          <Link href="/de/challenge">Challenges</Link>
+        <nav aria-label="Mobile navigation">
+          <Link href="/de#how-it-works">So funktioniert es</Link>
+          <Link href="/de#who-we-protect">Für wen</Link>
           <Link href="/de/lockscreens">Lockscreens</Link>
           <Link href="/de/pricing">Preise</Link>
+          <Link href="/de/pilot">Pilotprojekte</Link>
           <Link href="/de/faq">FAQ</Link>
           <Link href="/de/kontakt">Kontakt</Link>
+          <Link href="/de/challenge">Einzelne Challenges</Link>
         </nav>
       </details>
       <div className="k-nav-actions">
@@ -212,7 +212,7 @@ export function PremiumFooterDe() {
           <Link href="/de/challenge">Challenges</Link>
           <Link href="/de/lockscreens">Lockscreens</Link>
           <Link href="/de/pricing">Preise</Link>
-          <Link href="/de/pilot">Pilotprojekte für Schulen und Unternehmen</Link>
+          <Link href="/de/pilot">Pilotprojekte für Institutionen</Link>
           <Link href="/de/comasy">CoMaSy</Link>
           <Link href="/de/comasy/sicherheit">CoMaSy: Sicherheit &amp; Datenschutz</Link>
           <Link href="/de/hack-method">Methode</Link>

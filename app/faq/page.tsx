@@ -9,6 +9,11 @@ export const metadata: Metadata = {
 };
 
 const questions: Array<[string, string]> = [
+  ["Does Konfydence need access to our email server?", "No email-server access is needed for browser-based exercises or manual wallpaper setup. Organisation enrolment and any managed-device rollout are agreed separately."],
+  ["Will a training certificate satisfy our cyber insurer?", "We can provide existing challenge completion and scoped pilot evidence. We do not certify regulatory compliance or guarantee insurer acceptance; confirm requirements with your broker."],
+  ["Can participants keep their own photo?", "Yes. In the lockscreen studio, select a personal photo, choose a reminder and position, download the PNG, and set it manually. Photos used by the studio stay in the browser. Notifications and clock layouts vary by device."],
+  ["How do institutional licences work?", "The published institutional rates are indicative; request a written quote for your organisation. Existing individual subscriptions and prior purchases keep their existing terms."],
+
   ["What exactly happens in a challenge?", "You read a realistic situation, choose one of three plausible actions, and immediately see why your choice was strong or risky. A short free check introduces the pressure patterns; paid editions offer deeper practice in short rounds."],
   ["What can I try for free?", "Your first readiness check is free and needs no account to begin. It includes a short selection of scored decisions, feedback after every choice and a personal Readiness Score and H.A.C.K. pattern at completion. The free result is meaningful by itself; purchasing a full edition is optional."],
   ["Do I need an email address to see my result?", "For guests aged 16 or older, the completed result is delivered by email and then accessible on screen after the email step. A guest under 16 sees the result on screen without being asked for an email. A second free check requires a verified account, and the current limit is two free readiness checks."],

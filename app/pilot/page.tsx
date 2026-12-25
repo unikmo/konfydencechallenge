@@ -42,7 +42,7 @@ export default function PilotHubPage() {
       <section id="paths" className="kg-shell k-section">
         <div className="k-section-head">
           <div>
-            <p className="k-kicker">Two paths</p>
+            <p className="k-kicker">Three paths</p>
             <h2 className="k-display-sm">Choose the pilot that fits.</h2>
           </div>
         </div>
@@ -71,6 +71,7 @@ export default function PilotHubPage() {
               <Link className="k-button-quiet" href="/comasy/methodology">See methodology</Link>
             </div>
           </article>
+          <article className="kc-note"><b>Credit unions, banks & senior communities</b><h3>Member scam-readiness programme</h3><p>Start with a defined group, realistic scams and optional lockscreen reminders. Discuss co-branding, privacy and distribution before deployment.</p><div className="k-actions"><Link href="/contact?topic=institution-members" className="k-button">Discuss a member pilot</Link></div></article>
         </div>
       </section>
 

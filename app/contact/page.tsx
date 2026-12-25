@@ -14,6 +14,10 @@ export default function ContactPage() {
 }
 
 const HEADINGS: Record<string, { title: string; intro: string }> = {
+  "institution-pilot": { title: "Request a Konfydence institutional demo", intro: "Tell us about your organisation, approximate participant count and goals. Do not include participant personal data." },
+  "institution-workplace": { title: "Workplace programme enquiry", intro: "Tell us about your organisation, approximate participant count and goals. Do not include participant personal data." },
+  "institution-schools": { title: "School programme enquiry", intro: "Tell us about your organisation, approximate participant count and goals. Do not include participant personal data." },
+  "institution-members": { title: "Member and community programme enquiry", intro: "Tell us about your organisation, approximate participant count and goals. Do not include participant personal data." },
   "schools-teams": {
     title: "Bring Konfydence to your organisation",
     intro: "Tell us who you want to train and what you need. We'll discuss the right School, University or Workplace rollout.",
@@ -52,7 +56,7 @@ function ContactForm() {
   const searchParams = useSearchParams();
   const topic = searchParams.get("topic") || "general";
   const heading = HEADINGS[topic] ?? HEADINGS.general;
-  const isOrg = topic === "schools-teams" || topic === "organization" || topic.startsWith("lockscreens-school") || topic.startsWith("lockscreens-workplace");
+  const isOrg = topic.startsWith("institution-") || topic === "schools-teams" || topic === "organization" || topic.startsWith("lockscreens-school") || topic.startsWith("lockscreens-workplace");
 
   const [formData, setFormData] = useState({ name: "", email: "", organization: "", seatCount: "", message: "" });
   const [submitted, setSubmitted] = useState(false);
@@ -109,11 +113,11 @@ function ContactForm() {
             <label>Email<input type="email" name="email" value={formData.email} onChange={handleChange} required autoComplete="email" /></label>
             <label>
               {topic === "travel-check-in" ? "Travel context " : "Organisation "}
-              <small>optional</small>
-              <input name="organization" value={formData.organization} onChange={handleChange} autoComplete="organization" />
+              {!isOrg && <small>optional</small>}
+              <input name="organization" required={isOrg} value={formData.organization} onChange={handleChange} autoComplete="organization" />
             </label>
             {isOrg ? (
-              <label>Approximate students / employees<input type="number" min="1" name="seatCount" value={formData.seatCount} onChange={handleChange} placeholder="e.g. 500" /></label>
+              <label>Approximate participants<input type="number" min="1" name="seatCount" value={formData.seatCount} onChange={handleChange} placeholder="e.g. 500" /></label>
             ) : null}
             <label>Message<textarea name="message" value={formData.message} onChange={handleChange} required rows={6} /></label>
             <label className="kc-form-consent">

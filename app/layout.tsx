@@ -9,15 +9,16 @@ import "./scam-safety-pack.css";
 import "./asset-hardening.css";
 import "./home-travelsafe.css";
 import "./challenge-premium.css";
+import "./institutional.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://konfydence.com"),
   title: {
-    default: "Konfydence | Confidence under pressure",
+    default: "Konfydence | Make spotting a scam second nature",
     template: "%s | Konfydence",
   },
   description:
-    "Scenario-based practice that helps people and organisations make safer decisions under pressure.",
+    "Scam readiness for workplaces, schools and member communities with decision practice and everyday lockscreen reminders.",
   applicationName: "Konfydence",
   category: "education",
   robots: {
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Konfydence | Confidence under pressure",
+    title: "Konfydence | Make spotting a scam second nature",
     description: "Practise safer decisions before the pressure is real.",
     url: "https://konfydence.com",
     siteName: "Konfydence",
@@ -40,7 +41,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Konfydence | Confidence under pressure",
+    title: "Konfydence | Make spotting a scam second nature",
     description: "Practise safer decisions before the pressure is real.",
   },
 };

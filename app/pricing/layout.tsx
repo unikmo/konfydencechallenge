@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: { absolute: "Pricing | Konfydence" },
   description:
-    "Unlock the full Konfydence Challenge — 40+ real-life scenarios per edition, balanced across the H.A.C.K. pressure patterns, with a deeper profile and completion certificate. $6.99 per edition or unlock all five challenges.",
+    "Indicative annual institutional licensing for workplaces, schools and member communities. Request a written quote.",
   alternates: { canonical: "/pricing", languages: { en: "https://konfydence.com/pricing", de: "https://konfydence.com/de/pricing" } },
 };
 

@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
+import { currentLockscreenNumber } from "@/lib/lockscreens/rotation";
+import { WallpaperStudio } from "@/components/institutional/WallpaperStudio";
 
 export const dynamic = "force-dynamic";
 
@@ -19,12 +21,21 @@ const PERSONAL_TRACKS = new Set(["home", "teen"]);
 // rotating resolver, so this page never goes stale on its own.
 export default async function LockscreenViewerPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const tenant = await prisma.lockscreenTenant.findUnique({ where: { token } });
+  const tenant = await prisma.lockscreenTenant.findUnique({ where: { token }, include:{plan:true} });
 
   if (!tenant || !PERSONAL_TRACKS.has(tenant.kind) || tenant.tokenStatus !== "active") {
     notFound();
   }
 
+  // Match the existing rotating resolver without changing its URL or asset.
+  // Only a valid active personal tenant receives its current licensed reminder.
+  let currentReminder: {hook:string;action:string} | undefined;
+  const plan=tenant.plan;
+  if(plan && plan.sequence.length){
+    const number=currentLockscreenNumber(plan);
+    const asset=number===undefined?null:await prisma.lockscreenAsset.findUnique({where:{track_number_format:{track:tenant.kind,number,format:"phone"}},select:{hook:true,action:true}});
+    if(asset) currentReminder=asset;
+  }
   const imageSrc = `/api/l/${token}/current/phone`;
   // Home/Teen buyers who checked out in German get the German viewer (the emailed link is the same URL).
   const de = tenant.lang === "de";
@@ -90,6 +101,7 @@ export default async function LockscreenViewerPage({ params }: { params: Promise
         </p>
       </div>
 
+      {currentReminder && <section className="ki" style={{width:"min(960px,95vw)",background:"#f4f8f5",borderRadius:20,padding:20,marginTop:28}}><h2>{de?"Passe deinen aktuellen Hinweis an":"Customize your current reminder"}</h2><p>{de?"Dein Foto oder Konfydence-Motiv. Der bisherige Download bleibt oben verfügbar.":"Choose your photo or Konfydence artwork. Your original download remains available above."}</p><WallpaperStudio de={de} currentReminder={currentReminder}/></section>}
       <p style={{ marginTop: 30, fontSize: 12, color: "#66645f" }}>
         {t ? t.trouble : "Trouble loading your screen?"}{" "}
         <Link href={t ? t.contactHref : "/contact"} style={{ color: "#af8752" }}>{t ? t.contact : "Contact us"}</Link>.
