@@ -2,10 +2,13 @@ const fs = require("node:fs");
 const assert = require("node:assert/strict");
 const read = (path) => fs.readFileSync(path, "utf8");
 const expected = {
-  "app/page.tsx": [
-    "Your trip should be the adventure.", "Not the scam.",
-    "It looks legitimate.", "Why did that message almost work?",
-    'href="/faq"'
+  "app/page.tsx": ["InstitutionalLanding", "Make spotting a scam second nature"],
+  "components/institutional/InstitutionalLanding.tsx": [
+    "Make spotting a scam", "second nature.", "Keep the photo. Keep the reminder.",
+    "InstitutionalPriceCards", "Request a 30-day pilot", "No payment required to enquire"
+  ],
+  "components/institutional/WallpaperStudio.tsx": [
+    "Keep your photo", "Konfydence artwork", "Nothing is uploaded", "Download your sample"
   ],
   "app/travelsafe/page.tsx": [
     "Your booking needs attention. Right now.", "What is your next move?",
@@ -25,6 +28,9 @@ const expected = {
     'href="/faq"'
   ],
   "app/pricing/page.tsx": [
+    "Simple annual licensing.", "InstitutionalPriceCards", "does not guarantee protection", 'href="/faq"'
+  ],
+  "app/pricing/personal/page.tsx": [
     "Curious what you would do next?", "$6.99",
     "$24.99", "$4.99", "/ year", "Unlock all five",
     "does not guarantee protection", 'href="/faq"'

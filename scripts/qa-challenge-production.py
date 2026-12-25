@@ -8,20 +8,20 @@ BASE = os.environ.get("KONFYDENCE_URL", "https://konfydence.com").rstrip("/")
 ART = Path("artifacts/konfydence-live"); ART.mkdir(parents=True, exist_ok=True)
 TESTS = []
 ROUTES = [
-    ("/", "Your trip should be the adventure."),
+    ("/", "Make spotting a scam"),
     ("/challenge", "There is one way to find out."),
     ("/family", "Mom, it’s me. I need money."),
     ("/school", "You just won. Claim it now."),
     ("/university", "Great apartment. One deposit away."),
     ("/workplace", "The CEO needs this approved. Immediately."),
     ("/travelsafe", "Your booking needs attention. Right now."),
-    ("/pricing", "Curious what you would do next?"),
+    ("/pricing", "Simple annual licensing."),
     ("/faq", "Everything you were wondering, answered."),
     ("/hack-method", "Why did that message almost work?"),
-    ("/de", "Du kennst die Warnzeichen."),
+    ("/de", "Betrug erkennen"),
     ("/de/challenge", "Glaubst du, du würdest es erkennen?"),
     ("/de/travelsafe", "Deine Buchung muss sofort bestätigt werden."),
-    ("/de/pricing", "Neugierig auf deine nächste Entscheidung?"),
+    ("/de/pricing", "Einfache Jahreslizenzen."),
     ("/de/faq", "Gute Fragen. Klare Antworten."),
     ("/privacy-policy", "Privacy"),
     ("/terms-of-service", "Terms"),
@@ -49,14 +49,14 @@ async def main():
                     overflow = await page.evaluate("document.documentElement.scrollWidth > window.innerWidth + 4")
                     record(f"{device} overflow {path}", not overflow, "No major horizontal scroll")
                     if path == "/":
-                        record(f"{device} retained TravelSafe hero", "Not the scam." in body and "Practise the decision before the pressure is real." in body)
+                        record(f"{device} institutional hero","second nature." in body and "Request a 30-day pilot" in body)
                     if path == "/challenge":
                         record(f"{device} free challenge href",
                                await page.locator('a[href="/challenge/family/start?mode=diagnostic"]').count() > 0,
                                "Link exists; free session not started")
                         record(f"{device} price disclosures", "$6.99" in body and "$24.99" in body)
                     if path == "/pricing":
-                        record(f"{device} annual plan disclosure", "annual" in body.lower() and "$6.99" in body and "$24.99" in body)
+                        record(f"{device} annual plan disclosure", "annual" in body.lower() and "$4" in body and "$2" in body and "$5,000" in body)
                         record(f"{device} protection disclaimer", "does not guarantee protection" in body.lower())
                     if path in ["/faq", "/de/faq"]:
                         details = page.locator("section details")

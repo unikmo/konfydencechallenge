@@ -9,6 +9,11 @@ export const metadata: Metadata = {
 };
 
 const questions: Array<[string, string]> = [
+  ["Braucht Konfydence Zugriff auf unseren Mailserver?", "Für Browser-Übungen und die manuelle Einrichtung der Sperrbildschirme ist kein Mailserver-Zugriff erforderlich. Die Einführung und Geräteverwaltung werden separat vereinbart."],
+  ["Akzeptiert unsere Cyberversicherung den Trainingsnachweis?", "Abgeschlossene Übungen und vereinbarte Pilot-Nachweise können dokumentiert werden. Wir garantieren weder Compliance noch Akzeptanz durch Versicherer. Klärt die Vorgaben mit eurem Versicherer."],
+  ["Kann ich mein eigenes Foto behalten?", "Ja. Wähle dein Foto, einen Hinweis und dessen Position, lade die PNG-Datei herunter und richte sie manuell ein. Das Foto bleibt im Browser. Uhrzeit und Mitteilungen sind je nach Gerät unterschiedlich."],
+  ["Wie funktionieren institutionelle Lizenzen?", "Die veröffentlichten institutionellen Preise sind Richtpreise. Fordere ein schriftliches Angebot an. Bestehende Einzelabos und frühere Käufe behalten ihre Konditionen."],
+
   ["Was passiert in einer Challenge?", "Du siehst eine realistische Situation, entscheidest dich für eine von drei möglichen Reaktionen und erfährst sofort, was daran sicher oder riskant war. Der kostenlose Check gibt einen ersten Einblick in deine Druckmuster. Mit der kostenpflichtigen Edition kannst du weiterüben."],
   ["Was ist kostenlos?", "Der erste Check kostet nichts. Zum Losspielen brauchst du kein Konto. Nach jeder Entscheidung bekommst du Feedback. Am Ende erhältst du eine Auswertung und dein H.A.C.K.-Profil. Die kostenpflichtigen Challenges sind optional."],
   ["Brauche ich eine E-Mail-Adresse für mein Ergebnis?", "Gäste ab 16 Jahren erhalten ihr fertiges Ergebnis per E-Mail und können es anschließend auf dem Bildschirm ansehen. Unter 16-Jährige sehen das Ergebnis ohne E-Mail-Abfrage. Für einen zweiten kostenlosen Check brauchst du ein bestätigtes Konto. Insgesamt sind derzeit zwei kostenlose Checks vorgesehen."],

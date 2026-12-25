@@ -41,7 +41,7 @@ for (const required of ["40+", "Hurry", "Authority", "Comfort", "Kill-Switch"]) 
   if (!challenge.includes(required)) findings.push(`app/challenge/page.tsx: missing canonical claim '${required}'`);
 }
 
-const homepage = fs.readFileSync(path.join(process.cwd(), "app", "page.tsx"), "utf8");
+const homepage = fs.readFileSync(path.join(process.cwd(), "components", "institutional", "InstitutionalLanding.tsx"), "utf8");
 if (!/\[\s*["']03["']\s*,\s*["']Comfort["']/.test(homepage)) findings.push("app/page.tsx: homepage H.A.C.K. band must expose Comfort");
 if (homepage.includes("<b>Connection</b>")) findings.push("app/page.tsx: homepage still exposes Connection");
 

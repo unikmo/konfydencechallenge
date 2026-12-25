@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { currentLockscreenNumber } from "@/lib/lockscreens/rotation";
 
 export const dynamic = "force-dynamic";
 
@@ -17,12 +18,6 @@ export const dynamic = "force-dynamic";
 // personal device, and no reason to ship desktop/notebook/tablet renders
 // nobody will use, so "phone" is the only device class those tracks ever
 // support.
-const CADENCE_MS: Record<string, number> = {
-  weekly: 7 * 24 * 60 * 60 * 1000,
-  fortnightly: 14 * 24 * 60 * 60 * 1000,
-  monthly: 30 * 24 * 60 * 60 * 1000,
-};
-
 const MDM_DEVICE_FORMATS = ["desktop", "notebook-16x10", "notebook-3x2", "tablet-landscape", "tablet-portrait"];
 
 const SUPPORTED_DEVICES_BY_TRACK: Record<string, Set<string>> = {
@@ -56,14 +51,8 @@ export async function GET(
     );
   }
 
-  const plan = tenant.plan;
-  const cadenceMs = CADENCE_MS[plan.cadence] ?? CADENCE_MS.fortnightly;
-  const elapsed = Date.now() - plan.anchor.getTime();
-  const index = Math.floor(elapsed / cadenceMs);
-  const position = plan.loop
-    ? ((index % plan.sequence.length) + plan.sequence.length) % plan.sequence.length
-    : Math.min(Math.max(index, 0), plan.sequence.length - 1);
-  const assetNumber = plan.sequence[position];
+  const assetNumber=currentLockscreenNumber(tenant.plan);
+  if(assetNumber===undefined) return NextResponse.json({error:"Current screen could not be resolved."},{status:500});
 
   const asset = await prisma.lockscreenAsset.findUnique({
     where: { track_number_format: { track: tenant.kind, number: assetNumber, format: device } },

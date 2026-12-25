@@ -44,7 +44,7 @@ export default function PilotHubPageDe() {
       <section id="wege" className="kg-shell k-section">
         <div className="k-section-head">
           <div>
-            <p className="k-kicker">Zwei Wege</p>
+            <p className="k-kicker">Drei Wege</p>
             <h2 className="k-display-sm">Welches Pilotprojekt passt zu euch?</h2>
           </div>
         </div>
@@ -73,6 +73,7 @@ export default function PilotHubPageDe() {
               <Link className="k-button-quiet" href="/de/comasy/methodik">Zur Methodik</Link>
             </div>
           </article>
+          <article className="kc-note"><b>Banken & Seniorengemeinschaften</b><h3>Betrugsprävention für Mitglieder</h3><p>Starte mit einer klar definierten Gruppe, realistischen Betrugssituationen und optionalen Sperrbildschirm-Hinweisen. Markenanpassung, Datenschutz und Verteilung werden vor dem Start besprochen.</p><div className="k-actions"><Link href="/de/kontakt?topic=institution-members" className="k-button">Mitgliederpilot besprechen</Link></div></article>
         </div>
       </section>
 
