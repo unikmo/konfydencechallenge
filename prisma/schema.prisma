@@ -760,3 +760,21 @@ model OrgSeat {
   @@index([orgId])
   @@index([accountId])
 }
+
+// Public contact-form and institutional quote inquiries. Kept separate from
+// ComasyLead so general website messages do not enter the CoMaSy tenant CRM.
+model ContactInquiry {
+  id           String   @id @default(cuid())
+  name         String
+  email        String
+  organization String?
+  seatCount    String?
+  message      String
+  topic        String   @default("general")
+  smtpStatus   String   @default("pending") // pending | sent | not-configured | failed
+  createdAt    DateTime @default(now())
+
+  @@index([email])
+  @@index([topic])
+  @@index([createdAt])
+}

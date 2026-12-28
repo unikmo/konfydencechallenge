@@ -16,6 +16,7 @@ const controls = [
   ["Anwendungssicherheit", "Die aktuelle Webanwendung konfiguriert Sicherheits-Header, darunter CSP, HSTS, X-Content-Type-Options, Referrer-Policy und Frame-Beschränkungen."],
   ["Schutz des Pilot-Formulars", "Pilotanfragen werden serverseitig validiert und ratenbegrenzt, bevor Lead-Datensätze angelegt werden."],
   ["Consent-bewusste Analyse", "Die GA4-Instrumentierung ist optional und soll erst nach ausdrücklicher Analyse-Einwilligung Verhaltens-Events senden."],
+  ["Hosting-Region", "Anwendung und PostgreSQL-Datenbank laufen auf einem selbst betriebenen EU-VPS. Die Regionen der E-Mail-Anbieter werden in der vereinbarten Pilotumgebung bestätigt."],
   ["Datenminimierung", "Der Umfang des Pilotprojekts sollte vorab festlegen, welche Teilnehmer- und Teilnehmergruppendaten tatsächlich benötigt werden. Ein Reporting auf Einzelpersonenebene wird nicht standardmäßig vorausgesetzt."],
 ];
 
@@ -105,9 +106,10 @@ export default function SecurityPageDe() {
             <p className="k-kicker">Architektur &amp; Dienstleister</p>
             <h2 className="k-display-sm" style={{ fontSize: "clamp(24px,2.6vw,32px)" }}>Was die aktuelle Codebasis nutzt.</h2>
             <p className="k-copy" style={{ marginTop: 14 }}>
-              Die aktuelle Konfydence-Anwendung basiert auf Next.js/React mit einer Prisma- und PostgreSQL/Supabase-Architektur
-              und wird über Vercel bereitgestellt. Der Pilot-Workflow nutzt bei entsprechender Konfiguration eine Resend-E-Mail-Integration.
-              Verbraucher-Checkout, Rechnungsstellung und Abonnements laufen über Stripe.
+              Die aktuelle Konfydence-Anwendung basiert auf Next.js/React mit Prisma und PostgreSQL
+              und wird auf einem selbst betriebenen EU-VPS gehostet. Der Pilot-Workflow nutzt bei entsprechender Konfiguration eine Resend-E-Mail-Integration.
+              Verbraucher-Checkout, Rechnungsstellung und Abonnements laufen über Stripe. Institutionelle Angebote
+              werden per SEPA-Überweisung, internationaler Überweisung oder Stripe-Rechnung von PlanetHike OÜ beglichen.
             </p>
           </div>
           <div className="kc-note">

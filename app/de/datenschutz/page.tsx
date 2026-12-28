@@ -90,7 +90,7 @@ export default function DatenschutzPage() {
             Soweit anwendbar, hast du das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung
             oder Widerspruch, das Recht auf Datenübertragbarkeit sowie das Recht, eine erteilte Einwilligung zu
             widerrufen. Zur Ausübung eines Datenschutzrechts kontaktiere{" "}
-            <strong>privacy@konfydence.com</strong>. Du hast außerdem das Recht, dich bei einer
+            das <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>. Du hast außerdem das Recht, dich bei einer
             Datenschutz-Aufsichtsbehörde zu beschweren.
           </p>
         </div>
@@ -114,7 +114,7 @@ export default function DatenschutzPage() {
               Eine E-Mail-Adresse brauchen wir nur, um weitere kostenlose Runden freizuschalten und einen Link zum Fortschritt
               zu schicken – für nichts anderes. Kindern schicken wir keine Werbung.</li>
             <li><strong>Löschung auf Wunsch der Eltern:</strong> Eltern und Erziehungsberechtigte können sich unter
-              privacy@konfydence.com melden, wenn wir Daten ihres Kindes löschen sollen.</li>
+              das <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link> melden, wenn wir Daten ihres Kindes löschen sollen.</li>
             <li><strong>Schulpilotprojekte:</strong> Führt eine Schule ein Pilotprojekt mit Konfydence durch, entscheidet die
               Schule (bzw. der Schulträger) über Zweck und Mittel der Verarbeitung; wir verarbeiten die Daten in ihrem Auftrag,
               auf Grundlage eines schriftlichen Auftragsverarbeitungsvertrags. Rechtsgrundlage und Information der Eltern liegen
@@ -160,11 +160,11 @@ export default function DatenschutzPage() {
           <p style={s.paragraph}>
             <strong>Verantwortlicher:</strong> PlanetHike OÜ
             <br />
-            <strong>E-Mail:</strong> privacy@konfydence.com
+            <strong>Kontakt:</strong> <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>
             <br />
             <strong>Sitz:</strong> Järvevana tee 9, 11314 Tallinn, Estland
             <br />
-            <strong>Registernummer:</strong> 80656111
+            <strong>Registernummer:</strong> 17233027
             <br />
             Siehe das <Link href="/de/impressum" style={s.link}>Impressum</Link> für die aktuellen rechtlichen Angaben.
           </p>

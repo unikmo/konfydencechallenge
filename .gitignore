@@ -38,6 +38,7 @@ Thumbs.db
 
 .vercel
 .env*
+supabase/.temp/
 
 # Local secret/scratch dumps (never commit)
 envcheck.txt

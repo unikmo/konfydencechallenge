@@ -104,7 +104,7 @@ function ContactForm() {
         {submitted ? (
           <div className="kc-note">
             <b>Thank you. Your message is with us.</b>
-            <p>We will reply by email, usually within two working days. If you do not hear from us, check your spam folder or write to <a href="mailto:hello@konfydence.com">hello@konfydence.com</a>.</p>
+            <p>We will reply by email, usually within two working days. If you do not hear from us, check your spam folder or send another message through this form.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="kc-form" style={{ boxShadow: "none" }}>

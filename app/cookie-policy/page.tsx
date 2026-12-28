@@ -283,8 +283,8 @@ export default function CookiePolicyPage() {
         <div style={sectionStyle}>
           <h2 style={headingStyle}>9. Contact Us</h2>
           <p style={paragraphStyle}>
-            If you have questions about our cookie practices, please contact us at:{" "}
-            <strong>privacy@konfydence.com</strong>
+            If you have questions about our cookie practices, please use the{" "}
+            <Link href="/contact" style={linkStyle}>contact form</Link>.
           </p>
         </div>
 

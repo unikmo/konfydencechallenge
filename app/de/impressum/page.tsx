@@ -24,12 +24,12 @@ export default function ImpressumPage() {
               <br />
               <strong>Sitz:</strong> Järvevana tee 9, 11314 Tallinn, Estland
               <br />
-              <strong>Registernummer:</strong> 80656111
+              <strong>Registernummer:</strong> 17233027
               <br />
               <strong>Gesetzlicher Vertreter / Gründer:</strong> Tichi Mbanwie
               <br />
-              <strong>E-Mail:</strong>{" "}
-              <a href="mailto:hello@konfydence.com" style={s.link}>hello@konfydence.com</a>
+              <strong>Kontakt:</strong>{" "}
+              <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>
               <br />
               <strong>Telefon:</strong> +49 (0)1634668380
               <br />
@@ -82,8 +82,8 @@ export default function ImpressumPage() {
             Jede Nutzung der Originalinhalte von Konfydence über die persönliche, nicht kommerzielle Ansicht und die
             Teilnahme an den Challenges hinaus — insbesondere Vervielfältigung, Verbreitung, Bearbeitung, öffentliche
             Wiedergabe oder kommerzielle Verwertung — bedarf der vorherigen ausdrücklichen schriftlichen Zustimmung von
-            PlanetHike OÜ. Anfragen bitte an{" "}
-            <a href="mailto:hello@konfydence.com" style={s.link}>hello@konfydence.com</a>.
+            PlanetHike OÜ. Anfragen bitte über das{" "}
+            <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>.
           </p>
         </div>
 

@@ -31,6 +31,7 @@ const nextConfig = {
     ];
   },
   async headers() {
+    const noIndex = [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }];
     return [
       {
         source: "/:path*",
@@ -43,6 +44,14 @@ const nextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
         ],
       },
+      { source: "/admin", headers: noIndex },
+      { source: "/admin/:path*", headers: noIndex },
+      { source: "/account", headers: noIndex },
+      { source: "/account/:path*", headers: noIndex },
+      { source: "/comasy/dashboard", headers: noIndex },
+      { source: "/comasy/dashboard/:path*", headers: noIndex },
+      { source: "/api", headers: noIndex },
+      { source: "/api/:path*", headers: noIndex },
     ];
   },
 };
