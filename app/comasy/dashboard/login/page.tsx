@@ -1,7 +1,13 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
+import type { Metadata } from "next";
 import { LANG_COOKIE, resolveDashLang } from "@/lib/comasyDashboardStrings";
 import { LangRemember } from "../LangRemember";
+
+export const metadata: Metadata = {
+  title: { absolute: "CoMaSy workspace | Konfydence" },
+  robots: "noindex, nofollow, noarchive",
+};
 
 const LOGIN = {
   en: {

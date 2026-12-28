@@ -52,8 +52,14 @@ export default function AgbPage() {
           <p style={s.paragraph}>
             Verbraucherkäufe werden über Stripe abgewickelt. Die verschiedenen Challenge-Versionen, Konfydence Lockscreens (Home/Teen)
             und der Team-Zugang sind jährliche Abonnements mit automatischer Verlängerung, kündbar jederzeit zum Ende
-            der laufenden Laufzeit über dein Konto oder per E-Mail an support@konfydence.com; ein Geschenkkauf ist eine
+            der laufenden Laufzeit über dein Konto oder über das <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>; ein Geschenkkauf ist eine
             einmalige Zahlung, die der beschenkten Person ein Jahr Zugang gewährt.
+          </p>
+          <p style={s.paragraph}>
+            Institutionelle Angebote werden per SEPA-Überweisung, internationaler Überweisung oder Stripe-Rechnung
+            von PlanetHike OÜ beglichen. Ein schriftliches Angebot forderst du über das{" "}
+            <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link> an. CoMaSy-Kennzahlen sind Trainingssignale
+            aus simulierten Entscheidungen und kein Nachweis regulatorischer Compliance.
           </p>
 
           <h3 style={s.subheading}>4.1 Widerrufsrecht</h3>
@@ -71,7 +77,7 @@ export default function AgbPage() {
             </p>
             <p style={s.paragraph}>
               Um dein Widerrufsrecht auszuüben, musst du uns (PlanetHike OÜ, Kontaktdaten siehe{" "}
-              <Link href="/de/impressum" style={s.link}>Impressum</Link>, E-Mail: support@konfydence.com) mittels
+              <Link href="/de/impressum" style={s.link}>Impressum</Link>, oder über das <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>) mittels
               einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über deinen
               Entschluss, diesen Vertrag zu widerrufen, informieren. Du kannst dafür das unten stehende
               Muster-Widerrufsformular verwenden, was jedoch nicht vorgeschrieben ist.
@@ -126,7 +132,7 @@ export default function AgbPage() {
             <p style={{ ...s.paragraph, marginBottom: 8 }}>
               (Wenn du den Vertrag widerrufen willst, fülle bitte dieses Formular aus und sende es zurück.)
             </p>
-            <p style={{ ...s.paragraph, marginBottom: 4 }}>An: PlanetHike OÜ, support@konfydence.com</p>
+            <p style={{ ...s.paragraph, marginBottom: 4 }}>An: PlanetHike OÜ, Järvevana tee 9, 11314 Tallinn, Estland, oder über das <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link></p>
             <p style={{ ...s.paragraph, marginBottom: 4 }}>
               Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über den Kauf der
               folgenden Ware/Dienstleistung (*):
@@ -144,7 +150,7 @@ export default function AgbPage() {
           <h3 style={s.subheading}>4.4 Rückerstattungen außerhalb des Widerrufsrechts</h3>
           <p style={s.paragraph}>
             Unabhängig vom gesetzlichen Widerrufsrecht prüfen wir jede Rückerstattungsanfrage individuell und
-            kulant — schreib uns einfach an support@konfydence.com. Zwingende gesetzliche Gewährleistungsrechte
+            kulant — sende die Anfrage über das <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>. Zwingende gesetzliche Gewährleistungsrechte
             (z. B. bei mangelhafter Leistung) bleiben davon unberührt.
           </p>
           <p style={{ ...s.paragraph, fontSize: 12, fontStyle: "italic" }}>
@@ -234,7 +240,9 @@ export default function AgbPage() {
           <p style={s.paragraph}>
             <strong>Betreiber:</strong> PlanetHike OÜ
             <br />
-            <strong>E-Mail:</strong> support@konfydence.com
+            <strong>Registernummer:</strong> 17233027
+            <br />
+            <strong>Kontakt:</strong> <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>
             <br />
             Siehe das <Link href="/de/impressum" style={s.link}>Impressum</Link> für Firmen- und Kontaktangaben.
           </p>

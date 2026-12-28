@@ -13,7 +13,7 @@ const controls = [
   ["Application security", "The current web application configures security headers including CSP, HSTS, X-Content-Type-Options, Referrer-Policy and frame restrictions."],
   ["Pilot form protection", "Pilot requests are validated server-side and rate-limited before lead records are created."],
   ["Consent-aware analytics", "GA4 instrumentation is optional and is designed to respect explicit analytics consent before behavioural analytics events are sent."],
-  ["Hosting region", "The application's server functions run in Frankfurt (Vercel region fra1). Database and email-provider regions are confirmed in the agreed pilot environment."],
+  ["Hosting region", "The application and PostgreSQL database run on a self-hosted EU VPS. Email-provider regions are confirmed in the agreed pilot environment."],
   ["Data minimisation", "Pilot scope should define which participant and cohort data are actually required before the exercise begins. Individual-level reporting is not treated as a default requirement."],
 ];
 
@@ -102,9 +102,10 @@ export default function SecurityPage() {
             <p className="k-kicker">Architecture &amp; service providers</p>
             <h2 className="k-display-sm" style={{ fontSize: "clamp(24px,2.6vw,32px)" }}>What the current codebase uses.</h2>
             <p className="k-copy" style={{ marginTop: 14 }}>
-              The current Konfydence application is built on Next.js/React with Prisma and PostgreSQL/Supabase
-              architecture and is deployed through Vercel. The pilot workflow includes a Resend email integration
-              when configured. Consumer checkout, invoicing and subscriptions use Stripe.
+              The current Konfydence application is built on Next.js/React with Prisma and PostgreSQL
+              and is hosted on a self-hosted EU VPS. The pilot workflow includes a Resend email integration
+              when configured. Consumer checkout, invoicing and subscriptions use Stripe. Institutional quotes
+              are settled via SEPA bank transfer, international wire, or Stripe invoice issued by PlanetHike OÜ.
             </p>
           </div>
           <div className="kc-note">

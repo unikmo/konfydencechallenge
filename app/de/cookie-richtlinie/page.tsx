@@ -154,7 +154,7 @@ export default function CookieRichtliniePage() {
         <div style={s.section}>
           <h2 style={s.heading}>9. Kontakt</h2>
           <p style={s.paragraph}>
-            Fragen zu unserem Umgang mit Cookies beantwortet dir <strong>privacy@konfydence.com</strong>.
+            Fragen zu unserem Umgang mit Cookies stellst du über das <Link href="/de/kontakt" style={s.link}>Kontaktformular</Link>.
           </p>
         </div>
 

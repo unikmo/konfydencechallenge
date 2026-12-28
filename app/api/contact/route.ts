@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 
-// Messages are sent through the hello@konfydence.com mailbox over SMTP (port 465)
-// and delivered to that same mailbox. The recipient is fixed by configuration,
-// never by the visitor. If delivery is not configured or fails, the visitor
-// sees an error instead of a false "message received".
+// Contact-form and institutional quote inquiries are stored in PostgreSQL
+// first, then notified over SMTP when mail is configured. The visitor-facing
+// recipient is never taken from the request. A missing SMTP configuration
+// must not drop an inquiry that was already persisted.
 const emailPattern = /^[^\s@<>\r\n]+@[^\s@<>\r\n]+\.[^\s@<>\r\n]+$/;
 
 function mailConfig() {
@@ -89,6 +90,40 @@ async function sendContactEmail(payload: {
   }
 }
 
+async function persistInquiry(payload: {
+  name: string;
+  email: string;
+  organization: string;
+  seatCount?: string;
+  message: string;
+  topic: string;
+}): Promise<string | null> {
+  try {
+    const row = await prisma.contactInquiry.create({
+      data: {
+        name: payload.name,
+        email: payload.email,
+        organization: payload.organization === "Not provided" ? null : payload.organization,
+        seatCount: payload.seatCount ?? null,
+        message: payload.message,
+        topic: payload.topic,
+      },
+    });
+    return row.id;
+  } catch (error) {
+    console.error("contact-inquiry-persist-failed", error);
+    return null;
+  }
+}
+
+async function markSmtpStatus(id: string, smtpStatus: "sent" | "not-configured" | "failed") {
+  try {
+    await prisma.contactInquiry.update({ where: { id }, data: { smtpStatus } });
+  } catch (error) {
+    console.error("contact-inquiry-smtp-status-failed", error);
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     // Open, unauthenticated POST endpoint — cap submissions per IP so it
@@ -113,30 +148,42 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
     }
 
-    const outcome = await sendContactEmail({
+    const payload = {
       name: String(name).slice(0, 100),
       email: email.trim().slice(0, 254),
       organization: String(organization || "Not provided").slice(0, 200),
       seatCount: seatCount ? String(seatCount).slice(0, 20) : undefined,
       message: String(message).slice(0, 5000),
-      topic: typeof topic === "string" ? topic : undefined,
-    });
+      topic: typeof topic === "string" ? topic.slice(0, 80) : "general",
+    };
+
+    const inquiryId = await persistInquiry(payload);
+    const outcome = await sendContactEmail(payload);
+
+    if (inquiryId) {
+      await markSmtpStatus(inquiryId, outcome);
+    }
 
     if (outcome === "not-configured") {
       console.error("contact-mail-not-configured");
+    }
+
+    // The inquiry is retained if either PostgreSQL or SMTP accepted it.
+    if (inquiryId || outcome === "sent") {
+      return NextResponse.json({ success: true });
+    }
+
+    if (outcome === "not-configured") {
       return NextResponse.json(
-        { error: "Message delivery is temporarily unavailable. Please email hello@konfydence.com." },
+        { error: "Message delivery is temporarily unavailable. Please try again later." },
         { status: 503 }
       );
     }
-    if (outcome === "failed") {
-      return NextResponse.json(
-        { error: "Your message could not be sent. Please try again or email hello@konfydence.com." },
-        { status: 502 }
-      );
-    }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json(
+      { error: "Your message could not be sent. Please try again." },
+      { status: 502 }
+    );
   } catch (error) {
     console.error("Contact form error:", error);
     return NextResponse.json(

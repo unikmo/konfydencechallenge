@@ -75,14 +75,14 @@ export default function ImprintPage() {
               <br />
               <strong>Registered Office Address:</strong> Järvevana tee 9, Tallinn, 11314, Estonia
               <br />
-              <strong>Registration Number:</strong> 80656111
+              <strong>Registration Number:</strong> 17233027
               <br />
               <strong>Legal Representative / Founder:</strong> Tichi Mbanwie
               <br />
-              <strong>Email:</strong>{" "}
-              <a href="mailto:hello@konfydence.com" style={linkStyle}>
-                hello@konfydence.com
-              </a>
+              <strong>Contact:</strong>{" "}
+              <Link href="/contact" style={linkStyle}>
+                Contact form
+              </Link>
               <br />
               <strong>Phone:</strong> +49 (0)1634668380
               <br />
@@ -132,10 +132,10 @@ export default function ImprintPage() {
           <p style={paragraphStyle}>
             Any use of Konfydence's original materials beyond personal, non-commercial viewing and participation in the
             challenges—such as reproduction, distribution, modification, public display, or commercial exploitation—requires
-            the express prior written consent of PlanetHike OÜ. For permission requests, please contact{" "}
-            <a href="mailto:hello@konfydence.com" style={linkStyle}>
-              hello@konfydence.com
-            </a>
+            the express prior written consent of PlanetHike OÜ. For permission requests, please use the{" "}
+            <Link href="/contact" style={linkStyle}>
+              contact form
+            </Link>
             .
           </p>
         </div>
@@ -206,10 +206,10 @@ export default function ImprintPage() {
           </p>
           <div style={infoBoxStyle}>
             <p style={paragraphStyle}>
-              <strong>Email:</strong>{" "}
-              <a href="mailto:hello@konfydence.com" style={linkStyle}>
-                hello@konfydence.com
-              </a>
+              <strong>Contact:</strong>{" "}
+              <Link href="/contact" style={linkStyle}>
+                Contact form
+              </Link>
               <br />
               <strong>Phone:</strong> +49 (0)1634668380
               <br />
