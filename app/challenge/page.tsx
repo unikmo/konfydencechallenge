@@ -102,7 +102,7 @@ export default function ChallengeLanding() {
         </div>
       </section>
 
-      <section className="k-shell k-section"><h2>Bring scenario practice to your organisation.</h2><p>Annual licences for schools, workplaces and member organisations. Request a quote and pay by bank transfer.</p><Link className="k-button" href="/pricing">Institutional pricing</Link></section>
+      <section className="k-shell k-section"><h2>Bring scenario practice to your organisation.</h2><p>40+ real-life scenarios per edition. Annual licences for schools, workplaces and member organisations. Request a quote and pay by bank transfer.</p><Link className="k-button" href="/pricing">Institutional pricing</Link></section>
       <section className="k-section-dark">
         <div className="k-shell">
           <div className="k-section-head">
