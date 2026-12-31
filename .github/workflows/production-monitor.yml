@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   monitor:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.55 supports Ubuntu 24.04
     timeout-minutes: 20
     env:
       BASE_URL: https://konfydence.com
