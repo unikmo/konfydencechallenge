@@ -33,6 +33,7 @@ export async function POST(request: NextRequest) {
           : null;
         if (order?.tenant) {
           const activate = action === "activate_tenant";
+          if (activate && (!order.stripeInvoiceId || order.stripeInvoiceStatus !== "paid")) return NextResponse.redirect(new URL(`/admin/lockscreens/orders/${order.id}`, request.url), 303);
           await prisma.lockscreenTenant.update({
             where: { id: order.tenant.id },
             data: { tokenStatus: activate ? "active" : "expired" },

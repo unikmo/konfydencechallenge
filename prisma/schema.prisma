@@ -671,6 +671,8 @@ model LockscreenOrder {
   stripeInvoiceUrl    String? // hosted_invoice_url — "Pay this invoice" link
   stripeInvoiceStatus String? // draft | open | paid | void | uncollectible
 
+  bankTransferReceipts BankTransferReceipt[]
+
   @@index([contactEmail])
   @@index([status])
 }
@@ -777,4 +779,21 @@ model ContactInquiry {
   @@index([email])
   @@index([topic])
   @@index([createdAt])
+}
+
+
+// Immutable evidence recorded by an authorised operator after reconciliation.
+model BankTransferReceipt {
+  id               String          @id @default(cuid())
+  orderId          String
+  order            LockscreenOrder @relation(fields: [orderId], references: [id], onDelete: Restrict)
+  invoiceReference String          @unique
+  amountMinor      Int
+  currency         String
+  paidAt           DateTime
+  termStart        DateTime
+  termEnd          DateTime
+  createdAt        DateTime        @default(now())
+
+  @@index([orderId, createdAt])
 }

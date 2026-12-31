@@ -108,8 +108,7 @@ export default function SecurityPageDe() {
             <p className="k-copy" style={{ marginTop: 14 }}>
               Die aktuelle Konfydence-Anwendung basiert auf Next.js/React mit Prisma und PostgreSQL
               und wird auf einem selbst betriebenen EU-VPS gehostet. Der Pilot-Workflow nutzt bei entsprechender Konfiguration eine Resend-E-Mail-Integration.
-              Verbraucher-Checkout, Rechnungsstellung und Abonnements laufen über Stripe. Institutionelle Angebote
-              werden per SEPA-Überweisung, internationaler Überweisung oder Stripe-Rechnung von PlanetHike OÜ beglichen.
+              Neue institutionelle Lizenzen werden von PlanetHike OÜ in Rechnung gestellt und ausschließlich per SEPA- oder internationaler Banküberweisung bezahlt. Bestehende Käufe behalten ihre ursprünglichen Konditionen.
             </p>
           </div>
           <div className="kc-note">

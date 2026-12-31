@@ -67,13 +67,13 @@ export default function GermanChallengePage(props: { searchParams: Promise<{ bal
             <p style={{ opacity: 0.8, marginBottom: 18, lineHeight: 1.6 }}>{e.text}</p>
             <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
               <Link href={`/de/challenge/${e.key}/start?mode=diagnostic`} className="k-button">Meine Reaktion testen →</Link>
-              <Link href={`/de/pricing?edition=${e.key}`} className="k-button-quiet">Volle Edition — €6,99/Jahr</Link>
+              <Link href="/de/pricing" className="k-button-quiet">Institutioneller Zugang</Link>
             </div>
           </article>
         ))}
 
         <p style={{ fontSize: 12, color: "#57534c", marginTop: 8 }}>
-          Team-Zugang für Schulen und Unternehmen? <Link href="/de/pricing?team=1" className="k-lang-switch" style={{ padding: "3px 8px", color: "#4c4944" }}>Team-Kauf →</Link>
+          Team-Zugang für Schulen und Unternehmen? <Link href="/de/pricing?team=1" className="k-lang-switch" style={{ padding: "3px 8px", color: "#4c4944" }}>Angebot anfragen →</Link>
           {" "}Lieber gemeinsam spielen? <Link href="/de/spielen" className="k-lang-switch" style={{ padding: "3px 8px" }}>Mit Freunden spielen →</Link>
         </p>
       </section>

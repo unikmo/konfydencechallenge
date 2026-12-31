@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { PremiumPageDe } from "@/components/PremiumSiteChrome";
-import { CheckoutRedirectButton } from "@/components/commerce/CheckoutRedirectButton";
 import { ScreenGallery, type GalleryTier } from "@/components/lockscreens/ScreenGallery";
 
 export const metadata: Metadata = {
@@ -22,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 const howItWorks = [
-  ["Auf konfydence.com kaufen", "Nach dem Kauf zeigen wir dir, wie du dein erstes Gerät einrichtest."],
+  ["Jahreslizenz bestätigen", "Angebot anfordern, Rechnung per Überweisung bezahlen und nach Zahlungsbestätigung den Zugang erhalten."],
   ["Gerät wählen", "iPhone, Android, Windows, Mac oder iPad. Wir zeigen automatisch das passende Format — einfach und ohne umständliche Dateisuche."],
   ["Ersten Hinweis einrichten", "Lade den ersten Hinweis herunter und folge ein paar kurzen, gerätespezifischen Schritten. Weitere Geräte kannst du ergänzen."],
   ["Alle zwei Wochen ein neuer Hinweis", "Neue Sicherheitshinweise erhältst du per E-Mail. Du kannst sie direkt herunterladen und als Hintergrundbild verwenden."],
@@ -201,24 +200,21 @@ export default function LockscreensPageDe() {
             Updates, neue Betrugsmuster und Zugriff.
           </p>
         </div>
-        <div className="kls-tiers is-4">
-          {tiers.map((tier, i) => (
+        <div className="kls-tiers">
+          {tiers.filter(tier => !tier.sku).map((tier, i) => (
             <article className={`kls-tier ${i < 2 ? "is-featured" : ""}`} key={tier.name}>
               <p className="kls-tier-name">{tier.name}</p>
               <p className="kls-tier-price"><strong>{tier.price}</strong> {tier.unit}</p>
               <p className="kls-tier-renew">{tier.renew}</p>
               <p className="kls-tier-copy">{tier.copy}</p>
               <div className="kls-tier-cta">
-                {tier.sku
-                  ? <CheckoutRedirectButton sku={tier.sku} label={tier.cta} locale="de" />
-                  : <Link className="k-button-quiet" href={tier.href!}>{tier.cta}</Link>}
+                <Link className="k-button-quiet" href={tier.href!}>{tier.cta}</Link>
               </div>
             </article>
           ))}
         </div>
         <p className="kls-buy-note">
-          Home und Teen sind sofort abgeschlossen. Schulen und Arbeitsplatz erhalten ein nummeriertes Angebot und eine Stripe-Rechnung,
-          zahlbar per Karte oder Überweisung — dieser Bestellweg läuft aktuell noch auf Englisch. Lieber erst einen kostenlosen Hinweis?
+          Schulen und Unternehmen erhalten ein nummeriertes Angebot und nach Annahme eine Jahresrechnung zur Banküberweisung. Lieber erst einen kostenlosen Hinweis?
           Das <Link href="/free-scam-safety-pack">Notfall-Betrugsprotokoll</Link> ist ein kostenloser Download.
         </p>
       </section>

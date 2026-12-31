@@ -137,18 +137,13 @@ async function analyticsAndJourneys() {
   if (!productResponse?.ok()) add('Commerce', 'high', 'products-page', `Pricing page unavailable (HTTP ${productResponse?.status() || 'none'})`);
   const checkout = await context.request.post(`${BASE_URL}/api/checkout/create`, {
     data: { sku: 'CHAL-SINGLE-FAMILY', locale: 'en' },
-    headers: { 'Content-Type': 'application/json' },
   }).catch(() => null);
-  if (!checkout || !checkout.ok()) {
-    add('Commerce', 'high', 'checkout-create', `Stripe checkout handoff failed (HTTP ${checkout?.status() || 'none'})`);
-  } else {
-    const body = await checkout.json().catch(() => ({}));
-    measurements.checkoutUrlHost = body.checkoutUrl ? new URL(body.checkoutUrl).host : '';
-    if (!body.checkoutUrl || !/^https:\/\//.test(body.checkoutUrl)) add('Commerce', 'high', 'checkout-url', 'Checkout API did not return a valid HTTPS checkout URL');
-  }
-  measurements.paymentOrderAcceptance = 'manual-required-no-charge-performed';
-  add('Commerce', 'medium', 'payment-order-manual', 'Automated QA stops before charging a real payment method. Payment → order → confirmation must be exercised with a designated Stripe test order before major commerce launches.');
-
+  if (checkout?.status() !== 410) add('Commerce', 'high', 'retired-checkout', 'Card checkout must be disabled');
+  const quote = productPage.locator('a[href*="topic=institution-"]:visible').first();
+  if (!await quote.count()) add('Commerce', 'high', 'quote-cta', 'Institutional quote CTA missing');
+  const invalid = await context.request.post(`${BASE_URL}/api/contact`, { data: { consent: false } }).catch(() => null);
+  if (invalid?.status() !== 400) add('Commerce', 'high', 'quote-validation', 'Invalid quote should be rejected');
+  measurements.paymentOrderAcceptance = 'bank-transfer-manually-reconciled-no-payment-performed';
   await browser.close();
 }
 
@@ -160,7 +155,7 @@ function integrations() {
   }
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   measurements.integrations = data.integrations || {};
-  for (const name of ['database', 'crm', 'email', 'analytics', 'commerceStripe']) {
+  for (const name of ['database', 'crm', 'email', 'analytics', 'commerceInvoice']) {
     const state = data.integrations?.[name]?.state || 'missing';
     if (state !== 'ok') add('Integrations', 'high', `integration-${name}`, `${name} integration state is ${state}`);
   }
@@ -183,7 +178,7 @@ const report = {
   findings,
   journeys: {
     leadGeneration: 'landing → CoMaSy CTA → pilot form validation → CRM write probe → email provider test delivery → analytics instrumentation',
-    commerce: 'pricing → Stripe Checkout handoff → valid checkout URL; real payment/order confirmation requires a designated test order',
+    commerce: 'pricing → institutional quote → invoice intake persistence; payment confirmed by authorised operator',
   },
 };
 fs.writeFileSync(path.join(OUT_DIR, 'live-acceptance-report.json'), JSON.stringify(report, null, 2));

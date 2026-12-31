@@ -21,21 +21,15 @@ for (const [name, browserType] of Object.entries(browsers)) {
   } else {
     const broken = await page.locator('img').evaluateAll((imgs) => imgs.filter((img) => img.complete && img.naturalWidth === 0).map((img) => img.getAttribute('src') || img.getAttribute('alt') || 'unknown'));
     if (broken.length) add('high', `${name}-pricing-images`, 'Pricing has broken assets', { broken });
-    // Wait for the Next.js client-side edition selection to hydrate on slower engines.
-    const purchaseButton = page.getByRole('button', { name: /unlock family/i }).first();
-    await purchaseButton.waitFor({ state: 'visible', timeout: 12000 }).catch(() => undefined);
-    if (!(await purchaseButton.isVisible().catch(() => false))) {
-      add('high', `${name}-purchase-button`, 'Current pricing page has no accessible family checkout CTA');
-    } else {
-      await page.route('**/api/checkout/create', async (route) => {
-        await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ error: 'QA simulated checkout failure' }) });
-      });
-      await purchaseButton.click();
-      const alert = page.getByRole('alert').first();
-      if (!(await alert.isVisible().catch(() => false))) add('high', `${name}-checkout-failure-state`, 'Checkout API failure does not produce a visible error state');
-      else if (!/QA simulated checkout failure|failed|error/i.test(await alert.textContent() || '')) add('medium', `${name}-checkout-error-copy`, 'Checkout error state is visible but unclear');
-      await page.unroute('**/api/checkout/create');
+    const quote = page.locator('a[href*="topic=institution-"]:visible').first();
+    if (!await quote.count()) add('high', `${name}-quote-button`, 'Institutional quote CTA is absent');
+    else {
+      await quote.click();
+      if (!/\/contact/.test(page.url())) add('high', `${name}-quote-navigation`, 'Quote CTA did not navigate to contact');
     }
+    const retired = await context.request.post(`${BASE_URL}/api/checkout/create`, { data: { sku: 'CHAL-SINGLE-FAMILY' } }).catch(() => null);
+    if (retired?.status() !== 410) add('high', `${name}-retired-checkout`, 'Card checkout must be explicitly unavailable');
+
   }
 
   const invalidSku = await context.request.post(`${BASE_URL}/api/checkout/create`, { data: { sku: 'QA-NOT-A-SKU' } }).catch(() => null);

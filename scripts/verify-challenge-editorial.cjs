@@ -28,13 +28,10 @@ const expected = {
     'href="/faq"'
   ],
   "app/pricing/page.tsx": [
-    "Simple annual licensing.", "InstitutionalPriceCards", "does not guarantee protection", 'href="/faq"'
+    "Simple annual licensing.", "InstitutionalPriceCards", "does not guarantee protection", 'href="/faq"', "annual invoice with bank details", "bank transfer only", "No payment required to enquire"
   ],
-  "app/pricing/personal/page.tsx": [
-    "Curious what you would do next?", "$6.99",
-    "$24.99", "$4.99", "/ year", "Unlock all five",
-    "does not guarantee protection", 'href="/faq"'
-  ],
+  "app/pricing/personal/page.tsx": ['redirect("/pricing")'],
+  "app/de/pricing/personal/page.tsx": ['redirect("/de/pricing")'],
   "lib/challenge/uiStrings.ts": [
     "You are up. What is your move?",
     "See how my move holds up", "Du bist dran."
@@ -43,7 +40,7 @@ const expected = {
     "You made the calls. Now see your pattern.",
     "Your score tells one story.",
     "Now practise changing it.",
-    "$6.99/year", "$24.99/year",
+    "Ask your organisation about access", "Institutional pricing",
     "not a guarantee of protection"
   ],
   "app/challenge/session/[sessionId]/feedback/page.tsx": [
@@ -54,11 +51,11 @@ const expected = {
   "app/faq/page.tsx": [
     "What can I try for free?", "Do I need an email address",
     "16 or older", "two free readiness checks",
-    "annual subscriptions", "does not", "Privacy Policy"
+    "annual invoice", "does not", "Privacy Policy"
   ],
   "app/de/faq/page.tsx": [
     "Was ist kostenlos?", "Brauche ich eine E-Mail-Adresse",
-    "Jahresabos", "Datenschutzerkl"
+    "Jahresrechnung", "Datenschutzerkl"
   ],
   "components/PremiumSiteChrome.tsx": [
     'href="/faq"', 'href="/de/faq"',

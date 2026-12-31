@@ -54,10 +54,11 @@ async def main():
                         record(f"{device} free challenge href",
                                await page.locator('a[href="/challenge/family/start?mode=diagnostic"]').count() > 0,
                                "Link exists; free session not started")
-                        record(f"{device} price disclosures", "$6.99" in body and "$24.99" in body)
+                        record(f"{device} institutional access disclosures", "bank transfer" in body.lower() and "40+ real-life scenarios" in body and "$6.99" not in body and "$24.99" not in body)
                     if path == "/pricing":
                         record(f"{device} annual plan disclosure", "annual" in body.lower() and "$4" in body and "$2" in body and "$5,000" in body)
                         record(f"{device} protection disclaimer", "does not guarantee protection" in body.lower())
+                        record(f"{device} invoice-only disclosure", "annual invoice" in body.lower() and "bank transfer only" in body.lower() and await page.locator('a[href*="topic=institution-workplace"]').count() > 0)
                     if path in ["/faq", "/de/faq"]:
                         details = page.locator("section details")
                         record(f"{device} FAQ questions {path}", await details.count() >= 12, f"{await details.count()} disclosures")

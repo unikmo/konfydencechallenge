@@ -219,7 +219,7 @@ export default async function BusinessAdmin({ searchParams }: { searchParams: Pr
                       <input type="hidden" name="view" value="lockscreens" />
                       <input type="hidden" name="orderId" value={o.id} />
                       <input type="hidden" name="invoiceId" value={o.stripeInvoiceId ?? ""} />
-                      {o.tenant?.tokenStatus !== "active" && <button name="action" value="activate_tenant">Activate</button>}
+                      {o.tenant?.tokenStatus !== "active" && <a href={`/admin/lockscreens/orders/${o.id}`}>Record payment ↗</a>}
                       {o.tenant?.tokenStatus === "active" && <button name="action" value="revoke_tenant">Revoke</button>}
                       {o.stripeInvoiceStatus === "open" && <button name="action" value="void_invoice">Void inv</button>}
                     </form>

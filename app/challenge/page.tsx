@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PremiumPage } from "@/components/PremiumSiteChrome";
 import { PortfolioStrip } from "@/components/PortfolioStrip";
-import { CheckoutRedirectButton } from "@/components/commerce/CheckoutRedirectButton";
 
 export const metadata: Metadata = {
   title: "Choose Your Konfydence Challenge",
@@ -96,44 +95,14 @@ export default function ChallengeLanding() {
               <small>{edition.signal}</small>
               <div className="kg-edition-actions">
                 <Link href={`/challenge/${edition.key}/start?mode=diagnostic`}>See what I would do <span aria-hidden="true">→</span></Link>
-                <Link className="kg-edition-buy" href={`/pricing?edition=${edition.key}`}>Buy — $6.99/yr</Link>
+                <Link className="kg-edition-buy" href="/pricing">Institutional access</Link>
               </div>
             </article>
           ))}
         </div>
       </section>
 
-      <section className="k-section-dark" aria-labelledby="buy-now">
-        <div className="k-shell">
-          <div className="k-section-head">
-            <div>
-              <p className="k-kicker">Skip the free check</p>
-              <h2 id="buy-now" className="k-display-sm">Already know you want the full set?</h2>
-            </div>
-            <p className="k-copy">
-              All five editions — 200+ real-life scenarios, unlimited rounds, a readiness dashboard and certificate for each. Instant access after checkout. Annual plan — cancel anytime.
-            </p>
-          </div>
-          <div className="kg-buy-band">
-            <div className="kg-buy-card">
-              <p className="kg-buy-name">One edition</p>
-              <p className="kg-buy-price"><strong>$6.99</strong> / year · per edition</p>
-              <p className="kg-buy-copy">Pick the version closest to your life and practise 40+ real-life scenarios, added to regularly.</p>
-              <Link className="k-button-quiet" href="/pricing">Choose an edition</Link>
-            </div>
-            <div className="kg-buy-card is-featured">
-              <p className="kg-buy-name">Complete pack</p>
-              <p className="kg-buy-price"><strong>$24.99</strong> / year · all five</p>
-              <p className="kg-buy-copy">Every edition, best value — Family, School, University, Workplace and TravelSafe.</p>
-              <CheckoutRedirectButton sku="CHAL-UNLIMITED" label="Get all five — $24.99/yr" />
-            </div>
-          </div>
-          <p className="k-copy" style={{ marginTop: 18, fontSize: 13 }}>
-            Buying for someone else? <Link href="/gift">Gift a challenge</Link>. Need cohort licensing for a school or team? <Link href="/pricing">See pricing</Link>.
-          </p>
-        </div>
-      </section>
-
+      <section className="k-shell k-section"><h2>Bring scenario practice to your organisation.</h2><p>40+ real-life scenarios per edition. Annual licences for schools, workplaces and member organisations. Request a quote and pay by bank transfer.</p><Link className="k-button" href="/pricing">Institutional pricing</Link></section>
       <section className="k-section-dark">
         <div className="k-shell">
           <div className="k-section-head">

@@ -17,8 +17,8 @@ routes = [
     ("/de/lockscreens", "Dein Foto bleibt."),
     ("/pilot", "Member scam-readiness programme"),
     ("/contact?topic=institution-members", "Member and community programme enquiry"),
-    ("/pricing?edition=family", "Curious what you would do next?"),
-    ("/de/pricing?team=1", "Neugierig auf deine nächste Entscheidung?"),
+    ("/pricing?edition=family", "Simple annual licensing."),
+    ("/de/pricing?team=1", "Einfache Jahreslizenzen."),
     ("/lockscreens/classic", "The reminder, where you will actually see it."),
 ]
 with sync_playwright() as p:
@@ -33,7 +33,14 @@ with sync_playwright() as p:
             assert response and response.ok, (route,response.status if response else None)
             reject=page.get_by_role("button",name="Reject All",exact=True)
             if reject.is_visible(): reject.click()
-            assert needle in page.locator("body").inner_text(),(route,needle)
+            body = page.locator("body").inner_text()
+            assert needle in body,(route,needle)
+            if route.startswith("/pricing"):
+                assert "bank transfer only" in body and "Already a customer?" in body, route
+                assert "$6.99" not in body and "$24.99" not in body and "$19.99" not in body, route
+            elif route.startswith("/de/pricing"):
+                assert "Banküberweisung" in body and "Bereits Kunde?" in body, route
+                assert "$6.99" not in body and "$24.99" not in body and "$19.99" not in body, route
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 4"),(label,route)
         page.goto(base+"/lockscreens",wait_until="networkidle")
         for mode in ("Konfydence artwork","Keep your photo"):

@@ -42,6 +42,11 @@ export async function GET(
     return NextResponse.json({ error: "This lockscreen link is not active." }, { status: 404 });
   }
 
+  if ((tenant.kind === "school" || tenant.kind === "workplace") && tenant.termEnd && tenant.termEnd <= new Date()) {
+    const receiptCount = await prisma.bankTransferReceipt.count({ where: { order: { tenantId: tenant.id } } });
+    if (receiptCount) return NextResponse.json({ error: "Annual licence expired." }, { status: 404 });
+  }
+
   const supportedDevices = SUPPORTED_DEVICES_BY_TRACK[tenant.kind];
   if (!supportedDevices || !supportedDevices.has(device)) {
     const supportedList = supportedDevices ? [...supportedDevices].join(", ") : "none";
