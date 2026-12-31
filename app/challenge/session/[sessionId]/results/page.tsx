@@ -8,7 +8,6 @@ import { prisma } from "@/lib/prisma";
 import { computeChallengeTotals, computeHackProfile, computeCategoryBreakdown } from "@/lib/scoring/scoringEngine";
 import { HACK_LABELS } from "@/lib/challenge/labels";
 import { ResultViewedHook } from "@/components/ResultEventHooks";
-import { CheckoutRedirectButton } from "@/components/commerce/CheckoutRedirectButton";
 import { ScoreRing } from "@/components/illustrations/ScoreRing";
 import { HackIcon } from "@/components/illustrations/HackIcon";
 import { readinessTierColor } from "@/lib/theme/tokens";
@@ -179,13 +178,12 @@ export default async function ResultsPage({
         {isDiagnostic ? (
           <section className="conversion">
             <p className="overline lime">{t.conversionOverline}</p>
-            <h2>{t.conversionHeading}</h2>
-            <p>{t.conversionBody(deckName)}</p>
+            <h2>{lang === "de" ? "Weiterüben mit deiner Organisation" : "Keep practising with your organisation"}</h2>
+            <p>{lang === "de" ? "Frag deine Schule oder dein Unternehmen nach einem Jahreszugang." : "Ask your school or workplace about annual access."}</p>
             <p className="bankNote">{t.conversionBankNote}</p>
             {weakest ? <div className="recommend"><b>{t.startHere}</b> {lang === "de" ? HACK_COACHING_DE[weakest.hackKey].practice : weakest.practice}</div> : null}
             <div className="commerce">
-              <CheckoutRedirectButton sku={`CHAL-SINGLE-${session.edition.toUpperCase()}`} label={t.unlockFull} locale={lang} />
-              <CheckoutRedirectButton sku="CHAL-UNLIMITED" label={t.unlockAll} variant="outline" locale={lang} />
+              <Link href={lang === "de" ? "/de/pricing" : "/pricing"} className="k-button">{lang === "de" ? "Institutionelle Preise" : "Institutional pricing"}</Link>
             </div>
             {canPlayAnotherFreeRound ? <Link style={{ ...styles.secondary, background: "white" }} href={freeRoundHref}>{isRegistered ? t.playSecondFree : t.registerSecondFree}</Link> : <p className="limit">{t.limitReached}</p>}
           </section>

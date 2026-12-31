@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { renewalDue } from "@/lib/lockscreens/bankTransfer";
 import { formatUsd, TIER_CONFIG, type Tier } from "@/lib/lockscreens/pricing";
 
 export const dynamic = "force-dynamic";
 
 export default async function LockscreenOrderAdminDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const order = await prisma.lockscreenOrder.findUnique({ where: { id }, include: { tenant: true } });
+  const order = await prisma.lockscreenOrder.findUnique({ where: { id }, include: { tenant: true, bankTransferReceipts: { orderBy: { createdAt: "desc" } } } });
   if (!order) notFound();
 
   const tier: Tier = order.tenant?.kind === "school" ? "school" : "workplace";
@@ -15,6 +16,8 @@ export default async function LockscreenOrderAdminDetailPage({ params }: { param
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://konfydence.com";
   const poUrl = `${appUrl}/lockscreens/${tier}/po/${order.id}`;
   const adminUrl = order.tenant ? `${appUrl}/lockscreens/${tier}/admin/${order.tenant.adminToken}` : null;
+  const legacy = Boolean(order.stripeInvoiceId || order.shopifyOrderId);
+  const canRecord = !legacy && order.status !== "cancelled" && (order.status === "quote_issued" || renewalDue(order.tenant?.termEnd ?? null, new Date()));
   const billed = order.overrideAnnualTotal ?? order.annualTotal;
 
   return (
@@ -38,6 +41,8 @@ export default async function LockscreenOrderAdminDetailPage({ params }: { param
           <Row label="Minimum applied?" value={order.minimumApplied ? "Yes" : "No"} />
           <Row label="Status" value={order.status.replace("_", " ")} />
           <Row label="Licence" value={order.tenant?.tokenStatus ?? "—"} />
+          <Row label="Term ends" value={order.tenant?.termEnd?.toLocaleDateString() ?? "After payment"} />
+          {order.bankTransferReceipts.map(r => <Row key={r.id} label={`Invoice ${r.invoiceReference} – ${r.paidAt.toLocaleDateString()}`} value={`${r.currency} ${(r.amountMinor / 100).toFixed(2)}`} />)}
           {order.notes ? <Row label="Notes" value={order.notes} /> : null}
           <div style={{ marginTop: 14, display: "flex", gap: 14 }}>
             <a href={poUrl} target="_blank" rel="noreferrer" style={link}>View customer PO &rarr;</a>
@@ -46,20 +51,27 @@ export default async function LockscreenOrderAdminDetailPage({ params }: { param
 
           <div style={{ marginTop: 20, paddingTop: 16, borderTop: "1px solid rgba(255,255,255,.08)" }}>
             <p style={{ fontSize: 12, color: "#8d8980", marginBottom: 10 }}>
-              Once payment is confirmed by whatever means (wire, invoice, phone), activate the licence here — this
-              flips the delivery link live and marks the order confirmed.
+              Issue an official invoice using verified PlanetHike bank details. Match the full received payment to that invoice in the bank account before recording it here. No card payment is initiated.
             </p>
+            {canRecord && <form action={`/api/admin/lockscreens/orders/${order.id}/activate`} method="POST" style={{display:"grid",gap:10}}>
+              <input type="hidden" name="action" value="record_transfer" />
+              <label style={label}>Official invoice reference<input name="invoiceReference" required maxLength={80} style={input}/></label>
+              <label style={label}>Full received amount ({order.currency})<input name="amount" type="number" min="0.01" step="0.01" required style={input}/></label>
+              <label style={label}>Bank settlement date<input type="date" name="paidAt" required style={input}/></label>
+              <label><input type="checkbox" name="confirmed" value="yes" required /> I verified the full invoice payment in the bank account.</label>
+              <button type="submit" style={primaryBtn}>{order.status === "confirmed" ? "Record paid renewal" : "Record payment and activate"}</button>
+            </form>}
             {order.tenant?.tokenStatus === "active" ? (
               <form action={`/api/admin/lockscreens/orders/${order.id}/activate`} method="POST">
                 <input type="hidden" name="action" value="revoke" />
                 <button type="submit" style={quietBtn}>Revoke / expire licence</button>
               </form>
-            ) : (
+            ) : legacy && order.stripeInvoiceStatus === "paid" ? (
               <form action={`/api/admin/lockscreens/orders/${order.id}/activate`} method="POST">
                 <input type="hidden" name="action" value="activate" />
-                <button type="submit" style={primaryBtn}>Activate licence</button>
+                <button type="submit" style={primaryBtn}>Restore historical paid licence</button>
               </form>
-            )}
+            ) : null}
           </div>
         </section>
 

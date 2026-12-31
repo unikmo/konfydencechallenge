@@ -15,9 +15,9 @@ async function timedFetch(route, options = {}) {
   return { res, ms };
 }
 
-for (const route of ['/', '/comasy', '/products', '/api/health/comasy']) {
+for (const route of ['/', '/comasy', '/pricing', '/api/health/comasy']) {
   const { res, ms } = await timedFetch(route);
-  if (!res || res.status >= 500 || res.status === 0) failures.push(`${route} unavailable: HTTP ${res?.status || 'none'}`);
+  if (!res || res.status >= 400 || res.status === 0) failures.push(`${route} unavailable: HTTP ${res?.status || 'none'}`);
   if (ms > 5000) failures.push(`${route} degraded response time: ${ms}ms`);
 }
 
@@ -37,9 +37,19 @@ const invalidCheckout = await fetch(`${BASE_URL}/api/checkout/create`, {
 metrics.invalidCheckout = invalidCheckout?.status || 0;
 if (invalidCheckout?.status !== 400) failures.push(`Checkout validation path unexpected: HTTP ${invalidCheckout?.status || 'none'}`);
 
+const disabledCheckout = await fetch(`${BASE_URL}/api/checkout/create`, {
+  method: 'POST', headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ sku: 'CHAL-SINGLE-FAMILY' }),
+}).catch(() => null);
+metrics.disabledCheckout = disabledCheckout?.status || 0;
+if (disabledCheckout?.status !== 410) failures.push('New card checkout is not explicitly disabled');
+const invalidQuote = await timedFetch('/api/contact', {
+  method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ consent: false }),
+});
+if (invalidQuote.res?.status !== 400) failures.push('Institutional quote validation failed');
 const browser = await chromium.launch({ headless: true });
 const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-for (const route of ['/', '/comasy', '/products']) {
+for (const route of ['/', '/comasy', '/pricing']) {
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', (error) => errors.push(`pageerror:${error.message}`));
@@ -56,7 +66,7 @@ const integrationPath = `${OUT_DIR}/integrations.json`;
 if (fs.existsSync(integrationPath)) {
   const data = JSON.parse(fs.readFileSync(integrationPath, 'utf8'));
   metrics.integrations = data.integrations;
-  for (const key of ['database', 'crm', 'email', 'analytics', 'commerceShopify']) {
+  for (const key of ['database', 'crm', 'email', 'analytics', 'commerceInvoice']) {
     if (data.integrations?.[key]?.state !== 'ok') failures.push(`integration ${key}: ${data.integrations?.[key]?.state || 'missing'}`);
   }
 } else failures.push('integration diagnostics missing');

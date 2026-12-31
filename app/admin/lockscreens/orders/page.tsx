@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { renewalDue } from "@/lib/lockscreens/bankTransfer";
 import { formatUsd } from "@/lib/lockscreens/pricing";
 
 export const dynamic = "force-dynamic";
@@ -8,7 +9,7 @@ export default async function LockscreenOrdersAdminPage() {
   const orders = await prisma.lockscreenOrder.findMany({
     orderBy: { createdAt: "desc" },
     take: 200,
-    include: { tenant: { select: { tokenStatus: true, kind: true } } },
+    include: { tenant: { select: { tokenStatus: true, kind: true, termEnd: true } } },
   });
 
   return (
@@ -31,7 +32,7 @@ export default async function LockscreenOrdersAdminPage() {
               <th style={th}>Billed total</th>
               <th style={th}>Status</th>
               <th style={th}>Licence</th>
-              <th style={th}>Created</th>
+              <th style={th}>Term / renewal due</th><th style={th}>Created</th>
               <th style={th}></th>
             </tr>
           </thead>
@@ -54,7 +55,7 @@ export default async function LockscreenOrdersAdminPage() {
                 </td>
                 <td style={td}>{o.status.replace("_", " ")}</td>
                 <td style={td}>{o.tenant?.tokenStatus ?? "—"}</td>
-                <td style={td}>{o.createdAt.toLocaleDateString()}</td>
+                <td style={td}>{o.tenant?.termEnd?.toLocaleDateString() ?? "—"} {o.status === "confirmed" && !o.stripeInvoiceId && renewalDue(o.tenant?.termEnd ?? null, new Date()) && <b>Renewal due</b>}</td><td style={td}>{o.createdAt.toLocaleDateString()}</td>
                 <td style={td}>
                   <Link href={`/admin/lockscreens/orders/${o.id}`} style={{ color: "#af8752" }}>Open</Link>
                 </td>
@@ -62,7 +63,7 @@ export default async function LockscreenOrdersAdminPage() {
             ))}
             {orders.length === 0 ? (
               <tr>
-                <td style={td} colSpan={12}>No lockscreen orders yet.</td>
+                <td style={td} colSpan={13}>No lockscreen orders yet.</td>
               </tr>
             ) : null}
           </tbody>

@@ -6,7 +6,7 @@ import { getAccount } from "@/lib/auth/session";
 import { EDITION_LABELS, type ChallengeEdition } from "@/lib/challenge/labels";
 import { EDITION_LABELS_DE, type UiLang } from "@/lib/challenge/uiStrings";
 import { orgOwnedBy, seatFor, teamMemberRows, ALL_EDITIONS, type EditionState } from "@/lib/commerce/org";
-import { CopyLink, InviteForm, AddSeatsForm, RemoveSeatButton } from "./ui";
+import { CopyLink, InviteForm, RemoveSeatButton } from "./ui";
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://konfydence.com";
 
@@ -42,7 +42,7 @@ const L = {
     shareLink: "Or share the join link",
     seatsBilling: "Seats & billing",
     billingNote:
-      "Seats are billed yearly. Increases are invoiced straight away (prorated); reductions take effect at renewal and can’t go below the number in use.",
+      "To change your seat count, request an updated institutional quote.",
     members: "Members",
     member: "Member",
     done: "Done",
@@ -218,7 +218,7 @@ export default async function TeamsView(props: {
 
         <div style={{ ...styles.card, marginTop: 14 }}>
           <h2 style={{ margin: "0 0 10px", fontSize: 18 }}>{t.seatsBilling}</h2>
-          <AddSeatsForm current={org.seatCount} lang={lang} />
+          <Link href={lang === "de" ? "/de/kontakt?topic=institution-workplace" : "/contact?topic=institution-workplace"}>{lang === "de" ? "Plätze anpassen" : "Request seat changes"}</Link>
           <p style={{ fontSize: 12, color: tokens.textMuted, marginTop: 10, marginBottom: 0 }}>{t.billingNote}</p>
         </div>
 

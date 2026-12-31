@@ -2,7 +2,6 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { PremiumPage } from "@/components/PremiumSiteChrome";
 import { PortfolioStrip } from "@/components/PortfolioStrip";
-import { CheckoutRedirectButton } from "@/components/commerce/CheckoutRedirectButton";
 import { ScreenGallery, type GalleryTier } from "@/components/lockscreens/ScreenGallery";
 
 export const metadata: Metadata = {
@@ -20,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const howItWorks = [
-  ["Buy on konfydence.com", "One checkout. You land on a page that says: protect your first device."],
+  ["Confirm your annual licence", "Request a quote; we send the invoice and activate access after bank payment is confirmed."],
   ["Choose your device", "iPhone, Android, Windows, Mac or iPad. We show the right format automatically — no guessing, no ZIP."],
   ["Install screen one", "Download prompt 1 and follow a few short, device-specific steps. Add another device if you want."],
   ["A new screen every two weeks", "“Your next Konfydence screen is ready.” One click, one download. The wording and the scam patterns stay current."],
@@ -200,24 +199,21 @@ export default function LockscreensPage() {
             patterns and access coming.
           </p>
         </div>
-        <div className="kls-tiers is-4">
-          {tiers.map((tier, i) => (
+        <div className="kls-tiers">
+          {tiers.filter(tier => !tier.sku).map((tier, i) => (
             <article className={`kls-tier ${i < 2 ? "is-featured" : ""}`} key={tier.name}>
               <p className="kls-tier-name">{tier.name}</p>
               <p className="kls-tier-price"><strong>{tier.price}</strong> {tier.unit}</p>
               <p className="kls-tier-renew">{tier.renew}</p>
               <p className="kls-tier-copy">{tier.copy}</p>
               <div className="kls-tier-cta">
-                {tier.sku
-                  ? <CheckoutRedirectButton sku={tier.sku} label={tier.cta} />
-                  : <Link className="k-button-quiet" href={tier.href!}>{tier.cta}</Link>}
+                <Link className="k-button-quiet" href={tier.href!}>{tier.cta}</Link>
               </div>
             </article>
           ))}
         </div>
         <p className="kls-buy-note">
-          Home and Teen check out instantly. Schools and Workplace get a numbered quote and a Stripe invoice you can pay by
-          card or bank transfer. Prefer a free reminder first? The{" "}
+          Schools and Workplace receive a numbered quote and, on acceptance, an annual invoice payable by bank transfer. Prefer a free reminder first? The{" "}
           <Link href="/free-scam-safety-pack">Emergency Scam Protocol</Link> is a free download.
         </p>
       </section>

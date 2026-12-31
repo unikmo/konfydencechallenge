@@ -123,7 +123,7 @@ export function PremiumFooter() {
           <Link href="/pilot">Institutional pilots</Link>
           <Link href="/comasy">CoMaSy</Link>
           <Link href="/comasy/security">CoMaSy security</Link>
-          <Link href="/gift">Gift a challenge</Link>
+          <Link href="/account">Existing customer access</Link>
           <Link href="/free-scam-safety-pack">Free safety resources</Link>
           <Link href="/hack-method">Method</Link>
           <Link href="/faq">FAQ</Link>
@@ -219,7 +219,7 @@ export function PremiumFooterDe() {
           <Link href="/de/faq">FAQ</Link>
           <Link href="/de/countries">Betrugswarnungen nach Ländern</Link>
           <Link href="/de/kontakt">Kontakt</Link>
-          <Link href="/de/geschenk">Challenge verschenken</Link>
+          <Link href="/account">Bestehender Zugang</Link>
           <Link href="/de/gratis-sicherheitspaket">Kostenloses Merkblatt</Link>
           <Link href="/de/impressum">Impressum</Link>
           <Link href="/de/datenschutz">Datenschutz</Link>

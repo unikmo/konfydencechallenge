@@ -33,8 +33,8 @@ const T = {
     payInvoice: (m: string) => `Pay this invoice — ${m} →`,
     payHint: "Card or bank transfer. Your licence activates automatically once it clears.",
     withInvoice: "This purchase order sets out pricing; the invoice above is how you pay it. The lockscreen sequence goes live automatically once payment clears.",
-    withoutInvoice: "This purchase order confirms pricing and does not itself activate the licence. A Konfydence team member will send your invoice; the sequence goes live once it is paid.",
-    vat: "Where the customer is a business established in the EU, VAT is not charged — the reverse charge applies and the recipient accounts for VAT. Konfydence is a product of PlanetHike, an educational scam-readiness product, and does not guarantee protection from fraud.",
+    withoutInvoice: "This purchase order confirms pricing and does not itself activate the licence. After quote acceptance, a Konfydence team member will send your annual invoice with bank details. Access activates after payment is confirmed.",
+    vat: "Final tax treatment and payable amount are confirmed on the official invoice. Konfydence is a product of PlanetHike, an educational scam-readiness product, and does not guarantee protection from fraud.",
     questions: "Questions? Reply to the email this PO arrived in, or contact concierge@konfydence.com.",
     print: "Print / Save as PDF",
   },
@@ -70,8 +70,8 @@ const T = {
     payInvoice: (m: string) => `Rechnung bezahlen – ${m} →`,
     payHint: "Per Karte oder Überweisung. Eure Lizenz startet automatisch, sobald die Zahlung eingegangen ist.",
     withInvoice: "Diese Bestellung legt den Preis fest; bezahlt wird über die Rechnung oben. Die Sperrbildschirm-Folge geht automatisch live, sobald die Zahlung eingegangen ist.",
-    withoutInvoice: "Diese Bestellung bestätigt den Preis, schaltet die Lizenz aber nicht selbst frei. Jemand aus dem Konfydence-Team schickt euch die Rechnung; die Folge geht live, sobald sie bezahlt ist.",
-    vat: "Ist der Kunde ein in der EU ansässiges Unternehmen, wird keine Umsatzsteuer berechnet – es gilt die Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge), und der Empfänger führt die Umsatzsteuer selbst ab. Konfydence ist ein Produkt von PlanetHike, ein Bildungsprodukt zur Betrugsprävention, und garantiert keinen Schutz vor Betrug.",
+    withoutInvoice: "Diese Bestellung bestätigt den Preis, schaltet die Lizenz aber nicht selbst frei. Nach Angebotsannahme schicken wir euch die Jahresrechnung mit Bankdaten. Die Folge startet nach bestätigtem Zahlungseingang.",
+    vat: "Steuerliche Behandlung und endgültiger Zahlbetrag werden auf der offiziellen Rechnung bestätigt. Konfydence ist ein Produkt von PlanetHike, ein Bildungsprodukt zur Betrugsprävention, und garantiert keinen Schutz vor Betrug.",
     questions: "Fragen? Antwortet auf die E-Mail, mit der euch diese Bestellung erreicht hat, oder schreibt an concierge@konfydence.com.",
     print: "Drucken / Als PDF speichern",
   },
@@ -137,7 +137,7 @@ export function PurchaseOrderDocument({
           </div>
           <div>
             <div style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "#8d8980", marginBottom: 6 }}>{t.term}</div>
-            <div>{fmtDate(termStart)} &ndash; {termEnd ? fmtDate(termEnd) : "—"}</div>
+            <div>{order.status === "quote_issued" && !order.stripeInvoiceId ? (lang === "de" ? "12 Monate ab Zahlungsbestätigung" : "12 months from payment confirmation") : <>{fmtDate(termStart)} &ndash; {termEnd ? fmtDate(termEnd) : "—"}</>}</div>
             <div style={{ marginTop: 10, fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "#8d8980", marginBottom: 6 }}>{t.status}</div>
             <div style={{ textTransform: "capitalize" }}>{t.statusName(order.status)}</div>
           </div>

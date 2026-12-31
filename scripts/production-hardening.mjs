@@ -162,7 +162,7 @@ const report = {
   findings,
   notes: {
     cwv: 'Lighthouse metrics are controlled lab measurements. Real-user Core Web Vitals require field telemetry (GA4/CrUX/RUM).',
-    commerce: 'Stripe/checkout is reported by live acceptance as configured, not configured, or not applicable; no fake commerce pass is created.',
+    commerce: 'Institutional quote intake and retired card checkout are checked by live acceptance; actual bank reconciliation remains an operator step.',
   },
 };
 fs.writeFileSync(path.join(OUT_DIR, 'production-hardening-report.json'), JSON.stringify(report, null, 2));

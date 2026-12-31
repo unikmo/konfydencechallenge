@@ -1,0 +1,13 @@
+# Institutional bank-transfer workflow
+
+New orders are annual workplace, school or member/community licences, not B2C purchases. No new Stripe checkout, card charge, or Stripe invoice is created. Historical records, gifts, existing access, and webhook handlers remain intact.
+
+1. Customer requests an institutional quote at /pricing, /de/pricing or the managed lockscreen ordering route. Contact enquiries persist before SMTP delivery and are visible at /admin/institutional-quotes.
+2. Agree seats, product scope, currency, final tax and contract/renewal terms. The existing numbered PO is a **quote**, not a tax invoice, bank payment or proof of acceptance. Send the actual annual invoice with verified PlanetHike OÜ bank details using the approved accounting process. Do not copy unverified bank details or assume every school qualifies for reverse charge.
+3. Reconcile the full invoice payment against the actual bank statement. For existing managed school/workplace lockscreen orders, record the official invoice reference, gross received amount in the order currency, and settlement date at /admin/lockscreens/orders/[id]. Only authorised admins can confirm payment. Unique invoice reference and serializable transaction prevent repeated activation. The first annual term begins at confirmation. Paid renewals preserve the remaining term. The existing CoMaSy admin continues manual organisation provisioning and revenue tracking for broader programmes.
+4. Renewal due at 45 days before term end is visible in the order dashboard; existing CoMaSy renewal pipeline tracks larger contracts. Actual renewal invoices must still be issued by the accounting process; auto-issuance is not enabled without verified seller bank details, tax logic and written renewal terms. No unpaid contract is automatically renewed or charged.
+5. The live monitor checks /pricing, retired checkout, invalid quote validation, synthetic CRM and contact-inquiry persistence, and authenticates the existing SMTP connection without emailing synthetic recipients. It does not claim that a real transfer or inbox delivery has occurred. Legacy commerceStripe is explicitly not applicable.
+
+## Release
+
+Host Europe only. Back up PostgreSQL and apply the additive Prisma migration 20261231090000_bank_transfer_receipts using the existing Host Europe release process; do not use Vercel or Supabase. Run the build, deploy the exact tested commit, then check English/German pricing, retired B2C routes, quote form, protected admin and production monitor. Do not issue real invoices or accept payments during QA. Existing Stripe records must not be deleted or subscriptions cancelled as part of this release.

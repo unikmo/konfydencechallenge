@@ -104,8 +104,7 @@ export default function SecurityPage() {
             <p className="k-copy" style={{ marginTop: 14 }}>
               The current Konfydence application is built on Next.js/React with Prisma and PostgreSQL
               and is hosted on a self-hosted EU VPS. The pilot workflow includes a Resend email integration
-              when configured. Consumer checkout, invoicing and subscriptions use Stripe. Institutional quotes
-              are settled via SEPA bank transfer, international wire, or Stripe invoice issued by PlanetHike OÜ.
+              when configured. New institutional licences are invoiced by PlanetHike OÜ and settled only by SEPA or international bank transfer. Existing purchases retain their original terms.
             </p>
           </div>
           <div className="kc-note">

@@ -1,3 +1,4 @@
+import nodemailer from "nodemailer";
 import { randomUUID } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
@@ -78,76 +79,38 @@ async function checkCrmWrite(): Promise<Result> {
   }
 }
 
-async function checkResend(): Promise<Result> {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!key || !from) return { state: "not_configured" };
-  try {
-    const auth = await fetch("https://api.resend.com/domains", {
-      headers: { Authorization: `Bearer ${key}` },
-      cache: "no-store",
-    });
-    if (!auth.ok) return { state: "failed", status: auth.status, detail: "resend_auth_failed" };
-
-    const send = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: "delivered@resend.dev",
-        subject: "Konfydence production QA probe",
-        html: "<p>Automated production integration probe. No action required.</p>",
-      }),
-      cache: "no-store",
-    });
-    return send.ok ? { state: "ok", status: send.status, detail: "resend_test_delivery_accepted" } : { state: "failed", status: send.status, detail: "resend_test_delivery_rejected" };
-  } catch {
-    return { state: "failed", detail: "resend_network_failed" };
-  }
-}
-
-async function checkBrevo(): Promise<Result> {
-  const key = process.env.BREVO_API_KEY;
-  const from = process.env.BREVO_SENDER_EMAIL || "concierge@konfydence.com";
-  const to = process.env.CONTACT_TO_EMAIL;
-  if (!key || !to) return { state: "not_configured", detail: "brevo_key_or_qa_recipient_missing" };
-  try {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        sender: { email: from, name: "Konfydence QA" },
-        to: [{ email: to }],
-        subject: "Konfydence production QA probe",
-        htmlContent: "<p>Automated transactional email verification. No action required.</p>",
-        tags: ["konfydence", "qa"],
-      }),
-      cache: "no-store",
-    });
-    return response.ok
-      ? { state: "ok", status: response.status, detail: "brevo_test_delivery_accepted" }
-      : { state: "failed", status: response.status, detail: "brevo_test_delivery_rejected" };
-  } catch {
-    return { state: "failed", detail: "brevo_network_failed" };
-  }
-}
-
+// The live contact form uses the existing Host Europe SMTP configuration.
 async function checkEmail(): Promise<Result> {
-  if (process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL) return checkResend();
-  return checkBrevo();
+  const host = process.env.CONTACT_SMTP_HOST?.trim();
+  const user = process.env.CONTACT_SMTP_USER?.trim();
+  const pass = process.env.CONTACT_SMTP_PASSWORD?.replace(/\s/g, "");
+  if (!host || !user || !pass) return { state: "not_configured", detail: "contact_smtp_configuration_missing" };
+  try {
+    const transport = nodemailer.createTransport({ host, port: 465, secure: true,
+      auth: { user, pass }, connectionTimeout: 10000, greetingTimeout: 10000, socketTimeout: 15000 });
+    await transport.verify();
+    return { state: "ok", detail: "contact_smtp_authenticated_no_test_mail_sent" };
+  } catch {
+    return { state: "failed", detail: "contact_smtp_verification_failed" };
+  }
 }
 
-async function checkStripe(): Promise<Result> {
-  const key = process.env.STRIPE_SECRET_KEY;
-  if (!key) return { state: "not_configured" };
+// Synthetic quote persistence verifies the actual institutional intake without contacting anyone.
+async function checkInvoiceIntake(): Promise<Result> {
+  const token = randomUUID();
+  let id: string | null = null;
   try {
-    const res = await fetch("https://api.stripe.com/v1/account", {
-      headers: { Authorization: `Bearer ${key}` },
-      cache: "no-store",
-    });
-    return res.ok ? { state: "ok", status: res.status } : { state: "failed", status: res.status };
+    const row = await prisma.contactInquiry.create({ data: {
+      name: "QA internal probe", email: "qa-invoice@invalid.example", organization: "QA synthetic",
+      seatCount: "25", topic: "institution-workplace", message: `Synthetic quote probe ${token}`,
+    }});
+    id = row.id;
+    const verified = await prisma.contactInquiry.findUnique({ where: { id } });
+    return verified?.message.includes(token) ? { state: "ok", detail: "institutional_quote_persisted_no_invoice_or_payment" } : { state: "failed", detail: "quote_not_persisted" };
   } catch {
-    return { state: "failed", detail: "stripe_network_failed" };
+    return { state: "failed", detail: "quote_write_failed" };
+  } finally {
+    if (id) await prisma.contactInquiry.delete({ where: { id } });
   }
 }
 
@@ -163,11 +126,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "unauthorized", reason }, { status: 401 });
   }
 
-  const [database, crm, email, commerceStripe] = await Promise.all([
+  const [database, crm, email, commerceInvoice] = await Promise.all([
     checkDatabase(),
     checkCrmWrite(),
     checkEmail(),
-    checkStripe(),
+    checkInvoiceIntake(),
   ]);
 
   const analytics: Result = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID
@@ -175,12 +138,12 @@ export async function POST(request: NextRequest) {
     : { state: "not_configured" };
 
   const cms: Result = { state: "not_applicable", detail: "No production CMS connector is used by this application" };
-  const required = [database, crm, email, analytics, commerceStripe];
+  const required = [database, crm, email, analytics, commerceInvoice];
 
   return NextResponse.json(
     {
       ok: required.every((item) => item.state === "ok"),
-      integrations: { database, crm, email, analytics, commerceStripe, cms },
+      integrations: { database, crm, email, analytics, commerceInvoice, commerceStripe: { state: "not_applicable", detail: "New orders use annual invoice and bank transfer; legacy records retained" }, cms },
     },
     { headers: { "Cache-Control": "no-store" } },
   );

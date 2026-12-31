@@ -1,8 +1,8 @@
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail, escapeHtml } from "@/lib/email";
+import { escapeHtml } from "@/lib/email";
+import { sendInstitutionalOrderEmail } from "@/lib/lockscreens/institutionalEmail";
 import { computeQuote, formatMoney, TIER_CONFIG, UNIT_LABELS_DE, type Tier, type ScreenCount, type Cadence, type LsLang } from "@/lib/lockscreens/pricing";
 import { generatePoNumber, generateTenantToken, generateAdminToken } from "@/lib/lockscreens/po";
-import { createInvoiceForOrder, type InvoiceResult } from "@/lib/lockscreens/stripeInvoice";
 
 export type CreateOrderInput = {
   tier: Tier;
@@ -32,8 +32,6 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
   const token = generateTenantToken();
   const adminToken = generateAdminToken();
   const now = new Date();
-  const termEnd = new Date(now);
-  termEnd.setFullYear(termEnd.getFullYear() + 1);
 
   const tenant = await prisma.lockscreenTenant.create({
     data: {
@@ -46,8 +44,8 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
       licensedCount: unitCount,
       contactName,
       contactEmail,
-      termStart: now,
-      termEnd,
+      termStart: null,
+      termEnd: null,
       plan: { create: { sequence, screenCount, cadence, anchor: now } },
     },
   });
@@ -79,15 +77,7 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
     },
   });
 
-  // Raise the Stripe invoice. A failure here must not fail order creation —
-  // the PO still stands and sales can invoice by hand. Standard orders get a
-  // finalised, emailed invoice; sales-review orders get a draft.
-  let invoice: InvoiceResult = null;
-  try {
-    invoice = await createInvoiceForOrder(order, tier, !quote.needsSalesReview, lang);
-  } catch (err) {
-    console.error(`Stripe invoice creation failed for ${poNumber}:`, err instanceof Error ? err.message : err);
-  }
+  // Sales sends a verified annual bank-transfer invoice after quote acceptance.
 
   const appUrl = process.env.NEXT_PUBLIC_APP_URL || "https://konfydence.com";
   const prefix = lang === "de" ? "/de" : "";
@@ -95,15 +85,9 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
   const adminUrl = `${appUrl}${prefix}/lockscreens/${tier}/admin/${adminToken}`;
   const tierLabel = tier === "workplace" ? "Workplace" : "Schools";
   const money = formatMoney(quote.annualTotal, lang);
-  const payButton = invoice?.url
-    ? `<a href="${invoice.url}" style="background:#111417;color:#fffdf9;padding:12px 22px;text-decoration:none;border-radius:4px;display:inline-block;margin-right:10px;">${lang === "de" ? "Rechnung bezahlen" : "Pay invoice"} — ${money}</a>`
-    : "";
-
-  const invoiceLine = invoice?.url
-    ? `<p>Your invoice is ready. Pay it by card or bank transfer and your lockscreen sequence goes live automatically — no follow-up needed.</p>`
-    : quote.needsSalesReview
-      ? `<p style="font-size:13px;color:#a66d00;">This order includes a non-standard screen package or cadence — a Konfydence rep will confirm final pricing, then send your invoice. The licence activates once it's paid.</p>`
-      : `<p>A Konfydence team member will send your invoice shortly. The licence activates once it's paid.</p>`;
+  const invoiceLine = quote.needsSalesReview
+    ? "<p>We will confirm final pricing, then issue your annual invoice payable by bank transfer. Access starts after payment is confirmed.</p>"
+    : "<p>After you accept this quote, we will issue your annual invoice with bank details. Access starts after payment is confirmed.</p>";
 
   const emailHtmlEn = `
     <div style="font-family:Georgia,'Times New Roman',serif;color:#111417;max-width:520px;">
@@ -112,7 +96,6 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
       <p style="margin:20px 0;font-size:22px;">${money}<span style="font-size:13px;color:#66645f;"> / year</span></p>
       ${invoiceLine}
       <p style="margin:24px 0;">
-        ${payButton}
         <a href="${poUrl}" style="background:transparent;color:#111417;border:1px solid #111417;padding:11px 20px;text-decoration:none;border-radius:4px;display:inline-block;margin-right:10px;">View purchase order</a>
         <a href="${adminUrl}" style="background:transparent;color:#111417;border:1px solid #111417;padding:11px 20px;text-decoration:none;border-radius:4px;display:inline-block;">Manage your screens</a>
       </p>
@@ -122,11 +105,9 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
 
   const unitDe = UNIT_LABELS_DE[tier].plural;
   const tierLabelDe = tier === "workplace" ? "Unternehmen" : "Schulen";
-  const invoiceLineDe = invoice?.url
-    ? `<p>Eure Rechnung liegt bereit. Zahlt sie per Karte oder Überweisung – danach geht eure Sperrbildschirm-Folge automatisch live. Ihr müsst nichts weiter tun.</p>`
-    : quote.needsSalesReview
-      ? `<p style="font-size:13px;color:#a66d00;">Diese Bestellung enthält ein Screen-Paket oder einen Wechselrhythmus außerhalb des Standards. Wir bestätigen den endgültigen Preis und schicken euch danach die Rechnung. Die Lizenz startet mit der Zahlung.</p>`
-      : `<p>Wir schicken euch in Kürze die Rechnung. Die Lizenz startet mit der Zahlung.</p>`;
+  const invoiceLineDe = quote.needsSalesReview
+    ? "<p>Wir bestätigen den Preis und schicken euch danach die Jahresrechnung zur Banküberweisung. Die Lizenz startet nach bestätigtem Zahlungseingang.</p>"
+    : "<p>Nach Angebotsannahme erhaltet ihr die Jahresrechnung mit Bankdaten. Die Lizenz startet nach bestätigtem Zahlungseingang.</p>";
   const cadenceDe = cadence === "weekly" ? "wöchentlich" : "alle zwei Wochen";
   const emailHtmlDe = `
     <div style="font-family:Georgia,'Times New Roman',serif;color:#111417;max-width:520px;">
@@ -135,7 +116,6 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
       <p style="margin:20px 0;font-size:22px;">${money}<span style="font-size:13px;color:#66645f;"> / Jahr</span></p>
       ${invoiceLineDe}
       <p style="margin:24px 0;">
-        ${payButton}
         <a href="${poUrl}" style="background:transparent;color:#111417;border:1px solid #111417;padding:11px 20px;text-decoration:none;border-radius:4px;display:inline-block;margin-right:10px;">Bestellung ansehen</a>
         <a href="${adminUrl}" style="background:transparent;color:#111417;border:1px solid #111417;padding:11px 20px;text-decoration:none;border-radius:4px;display:inline-block;">Screens verwalten</a>
       </p>
@@ -144,19 +124,17 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
   `;
   const emailHtml = lang === "de" ? emailHtmlDe : emailHtmlEn;
 
-  await sendTransactionalEmail({
+  await sendInstitutionalOrderEmail({
     to: contactEmail,
     subject: lang === "de" ? `Konfydence Lockscreens – Bestellung ${poNumber}` : `Konfydence Lockscreens — Purchase order ${poNumber}`,
-    tags: ["lockscreens", `${tier}-po`],
     html: emailHtml,
   });
 
-  const salesNotify = process.env.LOCKSCREENS_SALES_EMAIL;
+  const salesNotify = process.env.LOCKSCREENS_SALES_EMAIL || process.env.CONTACT_TO_EMAIL || process.env.CONTACT_SMTP_USER;
   if (salesNotify) {
-    await sendTransactionalEmail({
+    await sendInstitutionalOrderEmail({
       to: salesNotify,
       subject: `New ${tierLabel} lockscreens order — ${poNumber} (${orgName})`,
-      tags: ["lockscreens", `${tier}-po`, "internal"],
       html: emailHtml,
     });
   }
