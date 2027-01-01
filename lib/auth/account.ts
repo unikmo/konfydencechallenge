@@ -10,12 +10,24 @@ export { normalizeEmail, isValidEmail } from "./email";
 
 /** Find the account for an email, creating it (unverified) if absent. */
 export async function findOrCreateAccount(rawEmail: string): Promise<Account> {
+  const { account } = await findOrCreateAccountWithFlag(rawEmail);
+  return account;
+}
+
+export async function findOrCreateAccountWithFlag(
+  rawEmail: string,
+): Promise<{ account: Account; created: boolean }> {
   const email = normalizeEmail(rawEmail);
-  return prisma.account.upsert({
-    where: { email },
-    update: {},
-    create: { email },
-  });
+  const existing = await prisma.account.findUnique({ where: { email } });
+  if (existing) return { account: existing, created: false };
+  try {
+    const account = await prisma.account.create({ data: { email } });
+    return { account, created: true };
+  } catch {
+    const account = await prisma.account.findUnique({ where: { email } });
+    if (!account) throw new Error("account_create_failed");
+    return { account, created: false };
+  }
 }
 
 export async function findAccountByEmail(rawEmail: string): Promise<Account | null> {

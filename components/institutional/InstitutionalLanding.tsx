@@ -27,7 +27,7 @@ export function InstitutionalLanding({de=false}:{de?:boolean}) {
       <div className="ki-hero-copy">
         <p className="k-kicker">{t(de,"SCAM READINESS FOR WORKPLACES, SCHOOLS & COMMUNITIES","BETRUGSPRÄVENTION FÜR UNTERNEHMEN, SCHULEN & GEMEINSCHAFTEN")}</p>
         <h1>{t(de,"Make spotting a scam","Betrug erkennen")}{' '}<em>{t(de,"second nature.","wird zur Gewohnheit.")}</em></h1>
-        <p className="ki-lede">{t(de,"Real-world scam challenges and everyday lockscreen reminders. Help employees, students and members practise safer decisions before pressure strikes.","Realistische Betrugsszenarien und tägliche Hinweise am Sperrbildschirm. Mitarbeitende, Lernende und Mitglieder üben, sicher zu entscheiden, bevor Druck entsteht.")}</p>
+        <p className="ki-lede">{t(de,"Scam challenges and lockscreen reminders. Practise safer decisions before pressure strikes.","Betrugsübungen und Sperrbildschirm-Hinweise. Sicher entscheiden, bevor Druck entsteht.")}</p>
         <div className="k-actions"><Link className="k-button" href={`${contact}?topic=institution-pilot`}>{t(de,"Request a 30-day pilot","30-Tage-Pilot anfragen")}</Link><Link className="k-button-quiet" href={`${base}/challenge`}>{t(de,"See sample scam drills","Beispielübungen ansehen")}</Link></div>
         <div className="ki-trust"><span>{t(de,"Browser-based practice","Übungen im Browser")}</span><span>{t(de,"No mail-server integration","Keine Mailserver-Integration")}</span><span>{t(de,"Progress evidence","Lernfortschritt nachvollziehen")}</span></div>
       </div>
@@ -50,9 +50,9 @@ export function InstitutionalLanding({de=false}:{de?:boolean}) {
       <h2>{t(de,"Small reminders. Better decisions.","Kleine Hinweise. Bessere Entscheidungen.")}</h2>
       <div className="ki-three">
       {[
-        [t(de,"01 · Practise","01 · Üben"),t(de,"60-second scenario drills","60-Sekunden-Szenarioübungen"),t(de,"Realistic text, voice and payment scams. Rehearse each decision in about a minute. Make fortnightly practice part of your pilot.","Realistische SMS-, Anruf- und Zahlungsmaschen. Übe jede Entscheidung in etwa einer Minute. Zweiwöchige Übungen im Pilotprojekt.")],
-        [t(de,"02 · Reinforce","02 · Festigen"),t(de,"Lockscreen reminders","Hinweise am Sperrbildschirm"),t(de,"Keep a personal photo with a discreet reminder, or choose Konfydence artwork. Download a sample and set it as wallpaper.","Behalte dein Foto mit einem dezenten Hinweis oder wähle ein Konfydence-Motiv. Lade ein Beispiel herunter und richte es als Hintergrundbild ein.")],
-        [t(de,"03 · Review","03 · Auswerten"),t(de,"Document participation","Teilnahme dokumentieren"),t(de,"Use challenge completion and pilot evidence to review learning. Reporting and privacy scope are agreed before rollout; certificates do not guarantee compliance.","Nutze abgeschlossene Übungen und Pilot-Erkenntnisse zur Auswertung. Berichtsumfang und Datenschutz vor dem Start vereinbaren; kein Compliance-Versprechen.")],
+        [t(de,"01 · Practise","01 · Üben"),t(de,"60-second scenario drills","60-Sekunden-Szenarioübungen"),t(de,"Text, voice and payment scams. Rehearse each decision in about a minute.","SMS-, Anruf- und Zahlungsmaschen. Jede Entscheidung in etwa einer Minute üben.")],
+        [t(de,"02 · Reinforce","02 · Festigen"),t(de,"Lockscreen reminders","Hinweise am Sperrbildschirm"),t(de,"Keep your photo with a discreet reminder, or choose Konfydence artwork.","Dein Foto mit dezentem Hinweis, oder ein Konfydence-Motiv.")],
+        [t(de,"03 · Review","03 · Auswerten"),t(de,"Document participation","Teilnahme dokumentieren"),t(de,"Review completion evidence. Certificates do not guarantee compliance.","Abschlussnachweise auswerten. Zertifikate garantieren keine Compliance.")],
       ].map(([n,h,p])=><article key={n}><small>{n}</small><h3>{h}</h3><p>{p}</p></article>)}
       </div>
     </section>
@@ -70,7 +70,7 @@ export function InstitutionalLanding({de=false}:{de?:boolean}) {
     <section className="k-shell ki-band" id="lockscreen-modes">
       <p className="k-kicker">{t(de,"THE LOCKSCREEN DIFFERENCE","DER SPERRBILDSCHIRM-UNTERSCHIED")}</p>
       <h2>{t(de,"Keep the photo. Keep the reminder.","Dein Foto bleibt. Der Hinweis auch.")}</h2>
-      <p className="ki-lede">{t(de,"Your personal wallpaper is yours. Choose a compact reminder on your own photo or our redesigned artwork. Both keep the OS clock and controls in mind.","Dein Hintergrundbild bleibt persönlich. Wähle einen kleinen Hinweis auf deinem Foto oder unser neu angeordnetes Motiv. Beide berücksichtigen Uhrzeit und Systembedienelemente.")}</p>
+      <p className="ki-lede">{t(de,"Keep your photo. Add a compact reminder, or use our artwork.","Dein Foto bleibt. Kleiner Hinweis darauf, oder unser Motiv.")}</p>
       <Link className="k-button" href={`${base}/lockscreens`}>{t(de,"Try both lockscreen modes","Beide Modi ausprobieren")}</Link>
     </section>
     <section className="k-shell ki-band" id="pricing">
@@ -81,7 +81,7 @@ export function InstitutionalLanding({de=false}:{de?:boolean}) {
     </section>
     <section className="k-shell ki-band">
       <h2>{t(de,"Start with a real test.","Starte mit einem echten Test.")}</h2>
-      <p className="ki-lede">{t(de,"Agree the group, privacy and scope. Practise, compare the decisions and decide whether to scale. No automatic purchase commitment.","Zielgruppe, Datenschutz und Umfang vereinbaren. Üben, Entscheidungen vergleichen und über die Ausweitung entscheiden. Keine Kaufverpflichtung.")}</p>
+      <p className="ki-lede">{t(de,"Agree group, privacy and scope, then decide whether to scale.","Gruppe, Datenschutz und Umfang festlegen, dann über die Ausweitung entscheiden.")}</p>
       <div className="k-actions"><Link className="k-button" href={`${contact}?topic=institution-pilot`}>{t(de,"Request an institutional demo","Demo anfragen")}</Link><Link href={`${base}/faq`} className="k-button-quiet">FAQ</Link></div>
     </section>
   </div>;

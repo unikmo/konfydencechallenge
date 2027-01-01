@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { grantChallengeEntitlement } from "@/lib/commerce/fulfilment";
 import { claimPlayerForAccount } from "@/lib/auth/claim";
 import { normalizeEmail, isValidEmail } from "@/lib/auth/email";
-import { sendTransactionalEmail, escapeHtml } from "@/lib/email";
+import { sendTransactionalEmail, escapeHtml } from "@/lib/mail";
 import type { ChallengeEdition } from "@/lib/challenge/labels";
 import { computeChallengeTotals } from "@/lib/scoring/scoringEngine";
 

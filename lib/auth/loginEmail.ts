@@ -1,4 +1,4 @@
-import { escapeHtml } from "@/lib/email";
+import { escapeHtml } from "@/lib/mail";
 import type { UiLang } from "@/lib/challenge/uiStrings";
 import { LOGIN_EMAIL_STRINGS } from "@/lib/challenge/accountStrings";
 

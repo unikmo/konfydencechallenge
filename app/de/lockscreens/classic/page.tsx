@@ -131,8 +131,7 @@ export default function LockscreensPageDe() {
           <p className="k-kicker">Konfydence Lockscreens</p>
           <h1 className="k-display">Sicherheitshinweise, die im Alltag präsent bleiben.</h1>
           <p className="k-lede">
-            Betrugsdruck funktioniert, weil er dich mittendrin im Scrollen erwischt. Ein Sperrbildschirm zeigt dir <strong>Anhalten. Abklären. Ansprechen.</strong> bevor
-            du antwortest, klickst oder zahlst — alle zwei Wochen ein frischer Hinweis, wenn sich die Betrugsmaschen ändern.
+            Ein Sperrbildschirm zeigt <strong>Anhalten. Abklären. Ansprechen.</strong> bevor du antwortest, klickst oder zahlst.
           </p>
           <div className="k-actions">
             <a className="k-button" href="#pricing">Preise ansehen</a>

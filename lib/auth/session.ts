@@ -79,6 +79,12 @@ export async function validateSessionToken(token: string): Promise<SessionValida
       .catch(() => {});
   }
 
+  // Unverified accounts are not activated: a leftover session cannot be used
+  // until inbox control is proven. Grandfathered rows already have emailVerifiedAt.
+  if (!row.account.emailVerifiedAt) {
+    return { account: null, sessionId: null, expiresAt: null };
+  }
+
   return { account: row.account, sessionId, expiresAt };
 }
 

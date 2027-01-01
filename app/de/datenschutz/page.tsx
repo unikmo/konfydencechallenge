@@ -78,8 +78,8 @@ export default function DatenschutzPage() {
             Wir verkaufen keine personenbezogenen Daten. Wir können Informationen mit Dienstleistern teilen, die uns
             beim Betrieb der Website, dem Versand von Mitteilungen, dem Hosting von Anwendungsdaten, der Abwicklung von
             Verbraucherzahlungen, der Bereitstellung von Analysen nach Einwilligung oder der Erfüllung gesetzlicher
-            Anforderungen unterstützen. Brevo kann E-Mail-Adressen und Zustelldaten für angeforderte Material-E-Mails
-            und — bei separater Einwilligung — Marketing-Mitteilungen verarbeiten. Google Drive kann die von dir
+            Anforderungen unterstützen. Transaktions-E-Mails laufen über den Mailserver der Organisation.
+            Optionale externe Mail-Transporte werden nur genutzt, wenn sie konfiguriert sind. Google Drive kann die von dir
             gewählten herunterladbaren Materialien hosten.
           </p>
         </div>

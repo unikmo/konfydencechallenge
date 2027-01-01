@@ -130,7 +130,7 @@ function PricingContent() {
     <PremiumPage ctaHref="/challenge" ctaLabel="Start a free check">
       <section className="kg-shell kc-hero is-narrow" style={{ paddingBottom: 40 }}>
         <p className="k-kicker">Pricing</p>
-        <h1>Curious what you would do next? There is more to try.</h1>
+        <h1>Curious what you would do next?</h1>
         <p>
           Your first check is free. Discover your pressure pattern, then practise the moments that challenge your decisions. The full challenges are optional annual subscriptions.
         </p>
@@ -230,7 +230,7 @@ function PricingContent() {
 
 export default function PricingPage() {
   return (
-    <Suspense fallback={<PremiumPage ctaHref="/challenge/travelsafe/start?mode=diagnostic" ctaLabel="Start free"><section className="kg-shell kc-hero"><h1>Try it free. Unlock the challenge when you are ready.</h1><p>Explore the free safety check and compare the available challenge editions.</p></section></PremiumPage>}>
+    <Suspense fallback={<PremiumPage ctaHref="/challenge/travelsafe/start?mode=diagnostic" ctaLabel="Start free"><section className="kg-shell kc-hero"><h1>Try it free first.</h1><p>Explore the free check and compare editions.</p></section></PremiumPage>}>
       <PricingContent />
     </Suspense>
   );

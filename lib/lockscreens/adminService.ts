@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail, escapeHtml } from "@/lib/email";
+import { sendTransactionalEmail, escapeHtml } from "@/lib/mail";
 import { computeQuote, formatMoney, type Tier, type ScreenCount, type Cadence, type LsLang } from "@/lib/lockscreens/pricing";
 import { generatePoNumber } from "@/lib/lockscreens/po";
 

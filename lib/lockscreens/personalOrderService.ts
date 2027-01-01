@@ -18,7 +18,7 @@
 import homeManifest from "@/data/lockscreens/home-27.json";
 import teenManifest from "@/data/lockscreens/teen-27.json";
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail, escapeHtml } from "@/lib/email";
+import { sendTransactionalEmail, escapeHtml } from "@/lib/mail";
 import { generateTenantToken, generateAdminToken } from "@/lib/lockscreens/po";
 
 export type PersonalTrack = "home" | "teen";

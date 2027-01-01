@@ -1,9 +1,10 @@
 import { createHash, randomBytes, randomInt, timingSafeEqual } from "crypto";
 import type { Account } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail } from "@/lib/email";
+import { sendTransactionalEmail } from "@/lib/mail";
+import { notifyAdmin } from "@/lib/mail/adminNotify";
 import { normalizeEmail, isValidEmail } from "./email";
-import { findOrCreateAccount, markEmailVerified } from "./account";
+import { findOrCreateAccountWithFlag, markEmailVerified } from "./account";
 import { consumeRateLimit, rateLimitKey } from "./rateLimit";
 import { renderLoginCodeEmail } from "./loginEmail";
 import type { UiLang } from "@/lib/challenge/uiStrings";
@@ -69,9 +70,22 @@ export async function issueLoginCode(rawEmail: string, ip: string | null, lang: 
     magicLinkUrl: `${APP_URL}/account/sign-in/link?token=${encodeURIComponent(linkToken)}${lang === "de" ? "&lang=de" : ""}`,
     lang,
   });
-  const sent = await sendTransactionalEmail({ to: email, subject, html, tags: ["account", "login-code"] });
-  if (!sent) return { ok: false, reason: "send_failed" };
+  const sent = await sendTransactionalEmail({
+    to: email,
+    subject,
+    html,
+    text: `${tSafe(lang, code)}\n${APP_URL}/account/sign-in/link?token=${encodeURIComponent(linkToken)}`,
+    tags: ["account", "login-code"],
+  });
+  if (!sent) {
+    console.error(JSON.stringify({ event: "login_code_send_failed" }));
+    return { ok: false, reason: "send_failed" };
+  }
   return { ok: true };
+}
+
+function tSafe(lang: UiLang, code: string): string {
+  return lang === "de" ? `Dein Anmeldecode: ${code}` : `Your sign-in code: ${code}`;
 }
 
 export type VerifyResult =
@@ -79,8 +93,18 @@ export type VerifyResult =
   | { ok: false; reason: "invalid" | "expired" | "too_many_attempts" | "rate_limited" };
 
 async function completeLogin(email: string): Promise<Account> {
-  const account = await findOrCreateAccount(email);
-  return markEmailVerified(account.id);
+  const { account, created } = await findOrCreateAccountWithFlag(email);
+  const verified = account.emailVerifiedAt ? account : await markEmailVerified(account.id);
+  if (created) {
+    notifyAdmin({
+      eventType: "Registration",
+      userName: email.split("@")[0] || "Unknown",
+      userEmail: email,
+      details: { source: "sign-in" },
+      actionTaken: `Account ${verified.id} created and email verified`,
+    });
+  }
+  return verified;
 }
 
 export async function verifyLoginCode(rawEmail: string, code: string, ip: string | null): Promise<VerifyResult> {

@@ -59,7 +59,7 @@ export default function SecurityPageDe() {
     <PremiumPageDe ctaHref="/de/comasy/pilotprojekt" ctaLabel="Pilotprojekt anfragen">
       <section className="kg-shell kc-hero">
         <p className="k-kicker">Sicherheit &amp; Datenschutz</p>
-        <h1>Die Unternehmensprüfung sollte vor dem Piloten beginnen, nicht danach.</h1>
+        <h1>Unternehmensprüfung vor dem Piloten starten.</h1>
         <p>
           Diese Seite dokumentiert, was in der aktuellen CoMaSy-Implementierung sichtbar ist, und die Datenschutzfragen,
           die für einen Piloten geklärt werden müssen. Sie ist keine Zertifizierung, kein AVV und kein Ersatz für die
@@ -107,7 +107,7 @@ export default function SecurityPageDe() {
             <h2 className="k-display-sm" style={{ fontSize: "clamp(24px,2.6vw,32px)" }}>Was die aktuelle Codebasis nutzt.</h2>
             <p className="k-copy" style={{ marginTop: 14 }}>
               Die aktuelle Konfydence-Anwendung basiert auf Next.js/React mit Prisma und PostgreSQL
-              und wird auf einem selbst betriebenen EU-VPS gehostet. Der Pilot-Workflow nutzt bei entsprechender Konfiguration eine Resend-E-Mail-Integration.
+              und wird auf einem selbst betriebenen EU-VPS gehostet. Transaktions-E-Mails nutzen standardmäßig SMTP.
               Verbraucher-Checkout, Rechnungsstellung und Abonnements laufen über Stripe. Institutionelle Angebote
               werden per SEPA-Überweisung, internationaler Überweisung oder Stripe-Rechnung von PlanetHike OÜ beglichen.
             </p>

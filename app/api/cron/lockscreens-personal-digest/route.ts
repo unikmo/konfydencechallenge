@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail } from "@/lib/email";
+import { sendTransactionalEmail } from "@/lib/mail";
 
 export const dynamic = "force-dynamic";
 

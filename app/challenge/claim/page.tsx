@@ -71,9 +71,16 @@ function ClaimContent() {
           if (res.ok) {
             const data = (await res.json()) as {
               linked?: boolean;
+              needsVerification?: boolean;
               email?: string;
               entitlements?: Entitlement[];
             };
+            if (data.needsVerification && data.email) {
+              const verify = lang === "de" ? "/de/account/verify" : "/account/verify";
+              const next = destinationFor(data.entitlements ?? [], edition, lang) || (lang === "de" ? "/de/challenge" : "/challenge");
+              router.replace(`${verify}?email=${encodeURIComponent(data.email)}&next=${encodeURIComponent(next)}${lang === "de" ? "&lang=de" : ""}`);
+              return;
+            }
             const dest = destinationFor(data.entitlements ?? [], edition, lang);
             if (dest) {
               go(dest, data.linked && data.email ? data.email : null);

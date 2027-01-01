@@ -75,7 +75,7 @@ export default function ComasyPageDe() {
           <p className="k-kicker">Entscheidungstraining für Unternehmen</p>
           <h1 className="k-display">Sicher handeln, wenn es darauf ankommt.</h1>
           <p className="k-lede">
-            CoMaSy versetzt Mitarbeitende in realistische Vorfälle, in denen Hetze, Autorität, kompromittierte Identitäten und unvollständige Beweise Druck erzeugen — und misst, wie sie innehalten, prüfen und handeln.
+            Realistische Vorfälle unter Druck. Wir messen Innehalten, Prüfen und Handeln.
           </p>
           <div className="k-actions">
             <Link className="k-button-gold" href="/de/comasy/pilotprojekt">Pilotprojekt anfragen</Link>

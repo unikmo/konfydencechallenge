@@ -28,6 +28,9 @@ export async function POST(request: NextRequest) {
 
   const result = await verifyPasskeyAuthentication({ response: body.response, expectedChallenge: challenge });
   if (!result.ok) return clear(NextResponse.json({ ok: false }, { status: 400 }));
+  if (!result.account.emailVerifiedAt) {
+    return clear(NextResponse.json({ ok: false, error: "unverified" }, { status: 403 }));
+  }
 
   const ip = getClientIp(request.headers);
   const { token, expiresAt } = await createSession(result.account.id, {

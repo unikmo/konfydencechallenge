@@ -1,6 +1,6 @@
 import { randomBytes, createHash } from "crypto";
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail } from "@/lib/email";
+import { sendTransactionalEmail } from "@/lib/mail";
 import { computeHackProfile } from "@/lib/scoring/scoringEngine";
 import { renderChallengeResultsEmail } from "@/lib/challenge/resultsEmail";
 import { isGuestEmail } from "@/lib/challenge/startSessionUtil";

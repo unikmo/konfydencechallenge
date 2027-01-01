@@ -45,10 +45,10 @@ export default function GermanChallengePage(props: { searchParams: Promise<{ bal
       <section className="k-shell" style={{ padding: "40px 0" }}>
         <p className="k-kicker">Konfydence Challenge</p>
         <h1 style={{ fontSize: 32, fontWeight: 900, marginBottom: 12 }}>
-          Glaubst du, du würdest es erkennen? Finde es heraus.
+          Glaubst du, du würdest es erkennen?
         </h1>
         <p style={{ maxWidth: 640, opacity: 0.8, marginBottom: 32 }}>
-          Fünf Lebenswelten. Fünf Arten von Druck. Wähle die Situation, die dir am nächsten ist, und finde heraus, wie du wirklich reagieren würdest. Der erste Check ist kostenlos.
+          Fünf Lebenswelten. Wähle die nächste. Der erste Check ist kostenlos.
         </p>
 
         {VERFUEGBAR.map((e) => (

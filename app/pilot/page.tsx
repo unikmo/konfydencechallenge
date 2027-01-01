@@ -29,10 +29,9 @@ export default function PilotHubPage() {
     <PremiumPage ctaHref="#paths" ctaLabel="Request a pilot">
       <section className="kg-shell kc-hero">
         <p className="k-kicker">Bounded pilots</p>
-        <h1>Test decision practice before you scale it.</h1>
+        <h1>Test decision practice before you scale.</h1>
         <p>
-          Start small. Measure observable decision signals. Decide whether to expand, adapt or stop, with clear
-          evidence. We are now accepting pilot requests from schools and organisations.
+          Start small. Measure decision signals. Then scale, adapt or stop.
         </p>
         <div className="kg-promise" style={{ marginTop: 22 }}>
           <span>Bounded scope</span><span>No LMS replacement</span><span>Data model agreed first</span><span>Scale / adapt / stop review</span>

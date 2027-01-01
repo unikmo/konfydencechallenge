@@ -32,9 +32,9 @@ export default function PilotHubPageDe() {
     <PremiumPageDe ctaHref="#wege" ctaLabel="Pilotprojekt anfragen">
       <section className="kg-shell kc-hero">
         <p className="k-kicker">Pilotprojekte im kleinen Rahmen</p>
-        <h1>Entscheidungstraining erst testen. Dann über den Einsatz entscheiden.</h1>
+        <h1>Training erst testen, dann entscheiden.</h1>
         <p>
-          In einem überschaubaren Pilotprojekt übt eine ausgewählte Gruppe typische Betrugssituationen. Eine Messung vor und nach dem Training zeigt, ob sich die Entscheidungen verbessern. Schulen und Unternehmen können jetzt ein Pilotprojekt anfragen.
+          Kleine Gruppe. Messung vorher und nachher. Dann ausweiten, anpassen oder beenden.
         </p>
         <div className="kg-promise" style={{ marginTop: 22 }}>
           <span>Klar abgegrenzter Umfang</span><span>Ergänzt bestehende Lernsysteme</span><span>Datenschutz vorab geklärt</span><span>Ausweiten, anpassen oder beenden</span>

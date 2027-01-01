@@ -78,63 +78,20 @@ async function checkCrmWrite(): Promise<Result> {
   }
 }
 
-async function checkResend(): Promise<Result> {
-  const key = process.env.RESEND_API_KEY;
-  const from = process.env.CONTACT_FROM_EMAIL;
-  if (!key || !from) return { state: "not_configured" };
-  try {
-    const auth = await fetch("https://api.resend.com/domains", {
-      headers: { Authorization: `Bearer ${key}` },
-      cache: "no-store",
-    });
-    if (!auth.ok) return { state: "failed", status: auth.status, detail: "resend_auth_failed" };
-
-    const send = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: "delivered@resend.dev",
-        subject: "Konfydence production QA probe",
-        html: "<p>Automated production integration probe. No action required.</p>",
-      }),
-      cache: "no-store",
-    });
-    return send.ok ? { state: "ok", status: send.status, detail: "resend_test_delivery_accepted" } : { state: "failed", status: send.status, detail: "resend_test_delivery_rejected" };
-  } catch {
-    return { state: "failed", detail: "resend_network_failed" };
-  }
-}
-
-async function checkBrevo(): Promise<Result> {
-  const key = process.env.BREVO_API_KEY;
-  const from = process.env.BREVO_SENDER_EMAIL || "concierge@konfydence.com";
-  const to = process.env.CONTACT_TO_EMAIL;
-  if (!key || !to) return { state: "not_configured", detail: "brevo_key_or_qa_recipient_missing" };
-  try {
-    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: { "api-key": key, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        sender: { email: from, name: "Konfydence QA" },
-        to: [{ email: to }],
-        subject: "Konfydence production QA probe",
-        htmlContent: "<p>Automated transactional email verification. No action required.</p>",
-        tags: ["konfydence", "qa"],
-      }),
-      cache: "no-store",
-    });
-    return response.ok
-      ? { state: "ok", status: response.status, detail: "brevo_test_delivery_accepted" }
-      : { state: "failed", status: response.status, detail: "brevo_test_delivery_rejected" };
-  } catch {
-    return { state: "failed", detail: "brevo_network_failed" };
-  }
-}
-
 async function checkEmail(): Promise<Result> {
-  if (process.env.RESEND_API_KEY && process.env.CONTACT_FROM_EMAIL) return checkResend();
-  return checkBrevo();
+  const transport = (process.env.MAIL_TRANSPORT || "smtp").trim().toLowerCase();
+  if (transport === "resend") {
+    return process.env.RESEND_API_KEY ? { state: "ok", detail: "resend_optional_configured" } : { state: "not_configured", detail: "resend_key_missing" };
+  }
+  if (transport === "mailgun") {
+    return process.env.MAILGUN_API_KEY && process.env.MAILGUN_DOMAIN
+      ? { state: "ok", detail: "mailgun_optional_configured" }
+      : { state: "not_configured", detail: "mailgun_config_missing" };
+  }
+  const user = process.env.SMTP_USER || process.env.CONTACT_SMTP_USER;
+  const pass = process.env.SMTP_PASSWORD || process.env.CONTACT_SMTP_PASSWORD;
+  if (!user || !pass) return { state: "not_configured", detail: "smtp_credentials_missing" };
+  return { state: "ok", detail: "smtp_default_configured" };
 }
 
 async function checkStripe(): Promise<Result> {

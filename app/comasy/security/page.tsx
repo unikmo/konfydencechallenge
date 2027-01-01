@@ -56,7 +56,7 @@ export default function SecurityPage() {
     <PremiumPage ctaHref="/comasy/pilot" ctaLabel="Request a pilot">
       <section className="kg-shell kc-hero">
         <p className="k-kicker">Security &amp; privacy</p>
-        <h1>Enterprise review should start before the pilot, not after it.</h1>
+        <h1>Start enterprise review before the pilot.</h1>
         <p>
           This page documents what is visible in the current CoMaSy implementation and the data-governance
           questions that must be agreed for a pilot. It is not a certification, DPA or substitute for your
@@ -103,8 +103,8 @@ export default function SecurityPage() {
             <h2 className="k-display-sm" style={{ fontSize: "clamp(24px,2.6vw,32px)" }}>What the current codebase uses.</h2>
             <p className="k-copy" style={{ marginTop: 14 }}>
               The current Konfydence application is built on Next.js/React with Prisma and PostgreSQL
-              and is hosted on a self-hosted EU VPS. The pilot workflow includes a Resend email integration
-              when configured. Consumer checkout, invoicing and subscriptions use Stripe. Institutional quotes
+              and is hosted on a self-hosted EU VPS. Transactional email uses SMTP by default.
+              Consumer checkout, invoicing and subscriptions use Stripe. Institutional quotes
               are settled via SEPA bank transfer, international wire, or Stripe invoice issued by PlanetHike OÜ.
             </p>
           </div>

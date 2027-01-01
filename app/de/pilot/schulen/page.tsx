@@ -43,12 +43,10 @@ export default async function SchulPilotPage({ searchParams }: { searchParams: P
         <div className="kc-pilot-intro">
           <p className="k-kicker">Pilotprojekt für Schulen · 12 bis 18 Jahre</p>
           <h1 className="k-display" style={{ fontSize: "clamp(31px,4vw,52px)" }}>
-            Probiert das Entscheidungstraining mit einer Klasse aus, bevor ihr es ausrollt.
+            Training mit einer Klasse testen, bevor ihr ausrollt.
           </h1>
           <p className="k-lede">
-            Ihr startet mit einer Klasse oder Jahrgangsstufe und einem festen Risikofokus: Gaming-Belohnungen,
-            Fake-Gewinnspiele, Druck im Klassenchat und gekaperte Accounts. Das Datenmodell klären wir mit eurer Schule,
-            bevor die Schülerinnen und Schüler teilnehmen.
+            Feste Klasse und Risikofokus. Datenmodell vor der Teilnahme klären.
           </p>
           <div className="kg-promise">
             <span>Die Schule hat die Hoheit über die Daten</span><span>Datenmodell vorab geklärt</span><span>Auswertung für die Klasse</span><span>Ausweiten, anpassen oder beenden</span>

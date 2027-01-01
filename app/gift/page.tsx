@@ -63,8 +63,7 @@ export default function GiftPage() {
         <p className="k-kicker">Gift a challenge</p>
         <h1>Give someone a sharper eye for scams.</h1>
         <p>
-          Pick a challenge, add a note, and we send the recipient a code by email. They claim it
-          whenever they are ready — no account needed to start.
+          Pick a challenge, add a note, and we email a claim code.
         </p>
       </section>
 

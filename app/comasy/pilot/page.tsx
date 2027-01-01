@@ -28,11 +28,10 @@ export default async function PilotPage({ searchParams }: { searchParams: Promis
         <div className="kc-pilot-intro">
           <p className="k-kicker">CoMaSy pilot</p>
           <h1 className="k-display" style={{ fontSize: "clamp(31px,4vw,52px)" }}>
-            Test decision simulation inside your organisation before scaling it.
+            Test simulation before you scale.
           </h1>
           <p className="k-lede">
-            Start with a defined cohort, a defined risk focus and a defined decision point. The pilot is designed to
-            work alongside your existing awareness programme — not force a platform replacement.
+            Defined cohort, risk focus and decision point. Runs beside your current programme.
           </p>
           <div className="kg-promise">
             <span>Bounded scope</span><span>No LMS replacement</span><span>Defined measurement</span><span>Scale / adapt / stop review</span>

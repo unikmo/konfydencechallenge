@@ -74,7 +74,7 @@ export default function ComasyPage() {
           <p className="k-kicker">The Human Firewall Simulation Platform</p>
           <h1 className="k-display">Security decisions deserve practice too.</h1>
           <p className="k-lede">
-            CoMaSy places employees inside realistic incidents where urgency, authority, compromised identities and incomplete evidence create pressure — then measures how they pause, verify and act.
+            Realistic incidents under pressure. Measure how people pause, verify and act.
           </p>
           <div className="k-actions">
             <Link className="k-button-gold" href="/comasy/pilot">Request a pilot</Link>
