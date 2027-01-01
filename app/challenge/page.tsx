@@ -67,7 +67,7 @@ export default function ChallengeLanding() {
           Think you would spot it?
         </h1>
         <p className="k-lede">
-          Choose your world. Make the call. See your pressure pattern.
+          There is one way to find out. Choose your world and make the call.
         </p>
         <div className="kg-promise">
           <span>First check free</span><span>Short, realistic decisions</span><span>No account to begin</span><span>Practical feedback after every move</span>
