@@ -62,10 +62,9 @@ export default function GeschenkPage() {
     <PremiumPageDe ctaHref="/de/challenge" ctaLabel="Kostenlosen Check starten">
       <section className="kg-shell kc-hero is-narrow" style={{ paddingBottom: 32 }}>
         <p className="k-kicker">Challenge verschenken</p>
-        <h1>Verschenke mehr Sicherheit im digitalen Alltag.</h1>
+        <h1>Verschenke eine Challenge.</h1>
         <p>
-          Wähle eine Challenge aus und füge auf Wunsch eine persönliche Nachricht hinzu. Die beschenkte Person erhält ihren Zugangscode per
-          E-Mail. Den Code kann sie später einlösen. Für den ersten Schritt ist kein Konto nötig.
+          Challenge wählen, Nachricht ergänzen, Code per E-Mail senden.
         </p>
       </section>
 

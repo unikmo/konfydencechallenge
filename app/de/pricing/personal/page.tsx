@@ -128,7 +128,7 @@ function GermanPricingContent() {
     <PremiumPageDe ctaHref="/de/challenge/family/start?mode=diagnostic" ctaLabel="Kostenlos starten">
       <section className="kg-shell kc-hero is-narrow" style={{ paddingBottom: 40 }}>
         <p className="k-kicker">Preise</p>
-        <h1>Neugierig auf deine nächste Entscheidung? Es gibt noch mehr zu entdecken.</h1>
+        <h1>Neugierig auf deine nächste Entscheidung?</h1>
         <p>
           Dein erster Check ist kostenlos. Finde heraus, welches Druckmuster deine Entscheidungen beeinflusst, und übe dann genau diese Momente. Alle kostenpflichtigen Angebote sind freiwillige Jahresabos.
         </p>

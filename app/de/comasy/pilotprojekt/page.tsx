@@ -31,10 +31,10 @@ export default async function PilotPageDe({ searchParams }: { searchParams: Prom
         <div className="kc-pilot-intro">
           <p className="k-kicker">CoMaSy-Pilotprojekt</p>
           <h1 className="k-display" style={{ fontSize: "clamp(31px,4vw,52px)" }}>
-            Prüft den Nutzen des Entscheidungstrainings in eurem Unternehmen.
+            Training im Unternehmen prüfen.
           </h1>
           <p className="k-lede">
-            Ihr legt zunächst Teilnehmergruppe, Risikothemen und Erfolgskriterien fest. Die Übungen ergänzen eure bestehenden Schulungen. Ein Wechsel der Lernplattform ist dafür nicht nötig.
+            Gruppe, Risiko und Erfolgskriterien festlegen. Ergänzt bestehende Schulungen.
           </p>
           <div className="kg-promise">
             <span>Begrenzter Umfang</span><span>Kein LMS-Ersatz</span><span>Definierte Messung</span><span>Klare Entscheidung nach dem Pilotprojekt</span>

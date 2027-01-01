@@ -35,11 +35,32 @@ model Account {
   emailOptOut     Boolean   @default(false) // suppresses non-essential email
   createdAt       DateTime  @default(now())
 
-  sessions      AuthSession[]
-  passkeys      Passkey[]
-  totp          TotpCredential?
-  players       User[]
-  subscriptions LockscreenTenant[]
+  sessions           AuthSession[]
+  passkeys           Passkey[]
+  totp               TotpCredential?
+  players            User[]
+  subscriptions      LockscreenTenant[]
+  emailVerifications EmailVerification[]
+}
+
+// One-click link and/or 6-digit code proving inbox control before an account
+// is activated. Codes and link tokens are stored hashed; rows expire.
+model EmailVerification {
+  id            String    @id @default(cuid())
+  accountId     String
+  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  email         String
+  codeHash      String
+  linkTokenHash String    @unique
+  ipHash        String?
+  expiresAt     DateTime
+  attempts      Int       @default(0)
+  consumedAt    DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([accountId])
+  @@index([email])
+  @@index([expiresAt])
 }
 
 model AuthSession {

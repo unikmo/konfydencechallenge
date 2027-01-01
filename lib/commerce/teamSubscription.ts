@@ -2,7 +2,8 @@ import type Stripe from "stripe";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe/client";
 import { subscriptionIdFromInvoice, subscriptionPeriodEnd } from "@/lib/stripe/subscription";
-import { findAccountByEmail, findOrCreateAccount, markEmailVerified } from "@/lib/auth/account";
+import { findAccountByEmail, findOrCreateAccount } from "@/lib/auth/account";
+import { issueEmailVerification } from "@/lib/auth/emailVerification";
 import { linkChallengePurchase } from "@/lib/commerce/purchaseAccount";
 import {
   createOrgFromSubscription,
@@ -51,7 +52,12 @@ export async function handleTeamSubscriptionCheckout(session: Stripe.Checkout.Se
     console.error("team checkout: cannot resolve an owner account", session.id);
     return;
   }
-  if (!ownerAccount.emailVerifiedAt) ownerAccount = await markEmailVerified(ownerAccount.id);
+  if (!ownerAccount.emailVerifiedAt) {
+    const unverifiedOwner = ownerAccount;
+    void issueEmailVerification(unverifiedOwner, null, "en").catch(() => {
+      console.error(JSON.stringify({ event: "team_verification_issue_failed", accountId: unverifiedOwner.id }));
+    });
+  }
 
   const customerId =
     typeof session.customer === "string" ? session.customer : session.customer?.id ?? null;

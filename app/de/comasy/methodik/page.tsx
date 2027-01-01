@@ -40,8 +40,7 @@ export default function MethodologyPageDe() {
         <p className="k-kicker">Methodik</p>
         <h1>Nicht nur Schulungen abhaken. Entscheidungen verstehen.</h1>
         <p>
-          CoMaSy verwandelt Szenario-Entscheidungen in definierte Trainingsergebnisse. Ziel ist, praktisches Training
-          beobachtbar zu machen — ohne vorzugeben, dass ein Simulationsergebnis eine Garantie für reales Sicherheitsverhalten ist.
+          Szenario-Entscheidungen werden zu Trainingsergebnissen. Ein Simulationswert ist keine Garantie im Alltag.
         </p>
       </section>
 

@@ -1,38 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
-import { sendTransactionalEmail } from "@/lib/email";
-
-const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const CONTACT_TO_EMAIL = process.env.CONTACT_TO_EMAIL;
-const CONTACT_FROM_EMAIL = process.env.CONTACT_FROM_EMAIL;
+import { sendTransactionalEmail } from "@/lib/mail";
+import { notifyAdmin } from "@/lib/mail/adminNotify";
 
 const value = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const safe = (s: string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,70) || "organisation";
 const validEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 const personalDomains = new Set(["gmail.com","googlemail.com","yahoo.com","outlook.com","hotmail.com","icloud.com","aol.com","proton.me","protonmail.com"]);
-
-async function sendEmail(to: string, subject: string, html: string, replyTo?: string) {
-  if (RESEND_API_KEY && CONTACT_FROM_EMAIL) {
-    try {
-      const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ from: CONTACT_FROM_EMAIL, to, subject, html, ...(replyTo ? { reply_to: replyTo } : {}) }),
-      });
-      if (res.ok) return true;
-      console.error("CoMaSy pilot Resend delivery failed", res.status);
-      return false;
-    } catch (error) {
-      console.error("CoMaSy pilot Resend network error", error);
-      return false;
-    }
-  }
-  // The application already supports Brevo transactional email; use it when
-  // the Resend-specific configuration is not present.
-  return sendTransactionalEmail({ to, subject, html, replyTo, tags: ["konfydence", "comasy-pilot"] });
-}
 
 export async function POST(request: NextRequest) {
   const preLang = new URL(request.url).searchParams.get("lang") === "de" ? "de" : "en";
@@ -80,16 +56,34 @@ export async function POST(request: NextRequest) {
   const activeOpportunity=await prisma.comasyOpportunity.findFirst({where:{organizationId:organization.id,stage:{notIn:["WON","LOST"]}}});
   if(!activeOpportunity) await prisma.comasyOpportunity.create({data:{organizationId:organization.id,name:`${organizationName} ${isSchool?"school pilot":"CoMaSy pilot"}`,stage:"PILOT_PROPOSED",probability:35,nextAction:"Qualify use case and agree cohort",owner:organization.accountOwner}});
 
-  const internalHtml=`<h2>New ${isSchool?"school":"CoMaSy"} pilot request${lang==="de"?" (DE)":""}</h2>${isSchool?"<p><strong>Minors involved: check age of digital consent and DPA before scoping. No student data should be collected at this stage.</strong></p>":""}<p><strong>${safe(firstName)} ${safe(lastName)}</strong> · ${safe(role)}<br/>${safe(workEmail)}<br/>${safe(organizationName)} · ${safe(organizationSize)}</p><p><strong>Objective:</strong> ${safe(primaryObjective)}<br/><strong>Current platform:</strong> ${safe(value(form,"currentPlatform")||"Not provided")}<br/><strong>Notes:</strong> ${safe(notes||"—")}</p><p>Source: ${safe([source,medium,campaign].filter(Boolean).join(" / "))}</p>`;
   const customerHtml = lang === "de"
     ? (isSchool ? `<h2>Deine Schul-Pilotanfrage ist da.</h2><p>Hallo ${safe(firstName)},</p><p>Wir prüfen deine Anfrage und melden uns, um Klasse oder Jahrgang, den Risikofokus und das Datenmodell zu vereinbaren. <strong>In dieser Phase werden keine Schülerdaten benötigt oder erhoben</strong>, und sie werden erst verwendet, wenn ein Auftragsverarbeitungsvertrag vorliegt.</p>` : `<h2>Deine CoMaSy-Pilotanfrage ist da.</h2><p>Hallo ${safe(firstName)},</p><p>Wir prüfen den Anwendungsfall, vereinbaren die Zielkohorte und den Risikofokus, legen die Pilot-Kennzahlen fest und konfigurieren das Programm — vor jeder Entscheidung über eine Skalierung.</p><p><strong>Definierte Kohorte. Definierte Kennzahlen. Definierter Entscheidungspunkt.</strong></p>`)
     : isSchool
     ? `<h2>Your school pilot request is in.</h2><p>Hi ${safe(firstName)},</p><p>We will review your request and get in touch to agree the class or year group, the risk focus and the data model. <strong>No student data is needed or collected at this stage</strong>, and none is used until a data-processing agreement is in place.</p>`
     : `<h2>Your CoMaSy pilot request is in.</h2><p>Hi ${safe(firstName)},</p><p>We will review the use case, agree the target cohort and risk focus, establish the pilot measures, and configure the programme before any scale decision.</p><p><strong>Defined cohort. Defined metrics. Defined decision point.</strong></p>`;
-  await Promise.all([
-    CONTACT_TO_EMAIL ? sendEmail(CONTACT_TO_EMAIL,`${isSchool?"School":"CoMaSy"} pilot request — ${organizationName}`,internalHtml,workEmail):Promise.resolve(false),
-    sendEmail(workEmail, lang === "de" ? (isSchool ? "Deine Schul-Pilotanfrage ist da" : "Deine CoMaSy-Pilotanfrage ist da") : isSchool ? "Your school pilot request is in" : "Your CoMaSy pilot request is in", customerHtml),
-  ]);
-  console.log("CoMaSy pilot request recorded", { leadId: lead.id, organizationId: organization.id, emailConfigured: Boolean((RESEND_API_KEY && CONTACT_FROM_EMAIL) || process.env.BREVO_API_KEY) });
+  notifyAdmin({
+    eventType: "Pilot",
+    userName: `${firstName} ${lastName}`.trim(),
+    userEmail: workEmail,
+    details: {
+      organization: organizationName,
+      role,
+      organizationSize,
+      primaryObjective,
+      audience: isSchool ? "school" : "organisation",
+      notes: notes || "",
+      lang,
+    },
+    actionTaken: `Stored in DB as ComasyLead #${lead.id}`,
+  });
+  void sendTransactionalEmail({
+    to: workEmail,
+    subject: lang === "de" ? (isSchool ? "Deine Schul-Pilotanfrage ist da" : "Deine CoMaSy-Pilotanfrage ist da") : isSchool ? "Your school pilot request is in" : "Your CoMaSy pilot request is in",
+    html: customerHtml,
+    tags: ["konfydence", "comasy-pilot"],
+  }).catch(() => {
+    console.error(JSON.stringify({ event: "pilot_customer_mail_failed", leadId: lead.id }));
+  });
+  console.log("CoMaSy pilot request recorded", { leadId: lead.id, organizationId: organization.id });
   return NextResponse.redirect(new URL(`/comasy/pilot/thank-you?org=${encodeURIComponent(organizationName)}${lang === "de" ? "&lang=de" : ""}`, request.url),303);
 }

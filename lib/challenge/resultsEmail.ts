@@ -1,4 +1,4 @@
-import { escapeHtml } from "@/lib/email";
+import { escapeHtml } from "@/lib/mail";
 import { EDITION_LABELS, HACK_LABELS, type ChallengeEdition, type HackTrigger } from "@/lib/challenge/labels";
 import { computeChallengeTotals, type HackProfile } from "@/lib/scoring/scoringEngine";
 import type { UiLang } from "@/lib/challenge/uiStrings";

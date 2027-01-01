@@ -67,10 +67,19 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ linked: false, entitlements: await entitlementsForCookie() });
   }
 
-  // Paid session → confirmed account.
+  // Paid session → account. Inbox verification is still required before sign-in.
   const account = await ensurePurchaseAccount(email);
   if (!account) {
     return NextResponse.json({ linked: false, entitlements: await entitlementsForCookie() });
+  }
+
+  if (!account.emailVerifiedAt) {
+    return NextResponse.json({
+      linked: false,
+      needsVerification: true,
+      email: account.email,
+      entitlements: await entitlementsForCookie(),
+    });
   }
 
   // Sign this device in once. The claim page polls this endpoint while the

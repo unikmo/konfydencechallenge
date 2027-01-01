@@ -43,9 +43,10 @@ The free result is useful on its own. Paid conversion is based on deeper practic
 - **React 19.2**
 - TypeScript with strict checking
 - Prisma 5
-- PostgreSQL / Supabase
-- Shopify Storefront checkout + signed purchase webhook processing
-- Vercel production deployment
+- Local PostgreSQL
+- Stripe checkout, invoicing and subscriptions
+- Self-managed Host Europe VPS (Caddy reverse proxy)
+- SMTP transactional mail (`lib/mail`); Resend/Mailgun optional
 - Optional GA4 analytics behind explicit consent
 
 Admin routes are protected by fail-closed Basic Auth through `proxy.ts`. Security headers are configured in `next.config.mjs`.
@@ -55,7 +56,7 @@ Admin routes are protected by fail-closed Basic Auth through `proxy.ts`. Securit
 Requirements:
 
 - Node.js 20.9 or newer (Node 22 recommended)
-- PostgreSQL/Supabase database
+- Local PostgreSQL database
 - environment variables based on `.env.example`
 
 ```bash
@@ -86,7 +87,7 @@ The repository treats scenario content as production code. Every release to `mai
 14. strict TypeScript
 15. a full Next.js production build
 
-Vercel deployment status is checked separately for the same `main` commit before a release is treated as live.
+Production runs on the self-managed Host Europe VPS. After deploy, apply schema changes with `npx prisma migrate deploy`.
 
 Useful commands:
 
@@ -117,3 +118,17 @@ The runtime fields use `hackKey` (`H`, `A`, `C`, `K`). C-pattern source metadata
 Primary site: `https://konfydence.com`
 
 Repository: `unikmo/konfydencechallenge`
+
+Hosting: self-managed Host Europe VPS (Next.js + Prisma + local PostgreSQL + Caddy). Do not add Vercel, Supabase, Netlify, or other external cloud runtime dependencies.
+
+### Deploy notes
+
+1. Set env vars listed in `.env.example` (names only there). Required for mail: `SMTP_USER`, `SMTP_PASSWORD`, `ADMIN_NOTIFY_EMAIL`. Defaults: `SMTP_HOST=mail.konfydence.com`, `SMTP_PORT=465`, `MAIL_FROM=Konfydence <noreply@konfydence.com>`, `MAIL_TRANSPORT=smtp`.
+2. `SMTP_*` falls back to legacy `CONTACT_SMTP_*` if those are already on the server.
+3. `MAIL_TRANSPORT=resend` or `mailgun` is optional. SMTP works without Resend or Brevo keys.
+4. Run `npx prisma migrate deploy` so `EmailVerification` exists and existing accounts are marked verified.
+5. Restart the Next.js process behind Caddy.
+
+Public inquiries go through `/contact` and `/de/kontakt`. Do not publish mailbox addresses in HTML or client JS.
+
+Evidence framing stays: member education, not a promise of fraud reduction; certificates do not guarantee compliance.

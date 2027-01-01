@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail, escapeHtml } from "@/lib/email";
+import { sendTransactionalEmail, escapeHtml } from "@/lib/mail";
+import { notifyAdmin } from "@/lib/mail/adminNotify";
 import { computeQuote, formatMoney, TIER_CONFIG, UNIT_LABELS_DE, type Tier, type ScreenCount, type Cadence, type LsLang } from "@/lib/lockscreens/pricing";
 import { generatePoNumber, generateTenantToken, generateAdminToken } from "@/lib/lockscreens/po";
 import { createInvoiceForOrder, type InvoiceResult } from "@/lib/lockscreens/stripeInvoice";
@@ -144,22 +145,29 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
   `;
   const emailHtml = lang === "de" ? emailHtmlDe : emailHtmlEn;
 
-  await sendTransactionalEmail({
+  notifyAdmin({
+    eventType: "Quote",
+    userName: contactName || orgName,
+    userEmail: contactEmail,
+    details: {
+      organisation: orgName,
+      poNumber,
+      tier,
+      units: unitCount,
+      screens: screenCount,
+      cadence,
+    },
+    actionTaken: `Stored in DB as LockscreenOrder #${order.id} (${poNumber})`,
+  });
+
+  void sendTransactionalEmail({
     to: contactEmail,
     subject: lang === "de" ? `Konfydence Lockscreens – Bestellung ${poNumber}` : `Konfydence Lockscreens — Purchase order ${poNumber}`,
     tags: ["lockscreens", `${tier}-po`],
     html: emailHtml,
+  }).catch(() => {
+    console.error(JSON.stringify({ event: "lockscreen_po_mail_failed", orderId: order.id }));
   });
-
-  const salesNotify = process.env.LOCKSCREENS_SALES_EMAIL;
-  if (salesNotify) {
-    await sendTransactionalEmail({
-      to: salesNotify,
-      subject: `New ${tierLabel} lockscreens order — ${poNumber} (${orgName})`,
-      tags: ["lockscreens", `${tier}-po`, "internal"],
-      html: emailHtml,
-    });
-  }
 
   return { id: order.id, poNumber, poUrl, adminUrl };
 }

@@ -29,6 +29,7 @@ import {
   handleTeamSubscriptionUpdated,
   handleTeamSubscriptionCancelled,
 } from "@/lib/commerce/teamSubscription";
+import { notifyAdmin } from "@/lib/mail/adminNotify";
 
 export const dynamic = "force-dynamic";
 
@@ -72,6 +73,7 @@ export async function POST(request: NextRequest) {
         } else {
           await handleCheckoutCompleted(event.data.object); // one-time: gifts, legacy
         }
+        notifyPaidCheckout(event.data.object);
         break;
       case "charge.refunded":
         await handleChargeRefunded(event.data.object);
@@ -82,6 +84,17 @@ export async function POST(request: NextRequest) {
         await handleSubscriptionRenewal(event.data.object);
         await handleChallengeSubscriptionRenewal(event.data.object);
         await handleTeamSubscriptionRenewal(event.data.object);
+        notifyAdmin({
+          eventType: "Checkout",
+          userName: event.data.object.customer_email?.split("@")[0] || "Unknown",
+          userEmail: event.data.object.customer_email || "unknown",
+          details: {
+            invoiceId: event.data.object.id,
+            billingReason: event.data.object.billing_reason || "",
+            amountPaid: event.data.object.amount_paid ?? "",
+          },
+          actionTaken: "Invoice paid; fulfilment handlers ran",
+        });
         break;
       case "customer.subscription.updated":
         await handleTeamSubscriptionUpdated(event.data.object);
@@ -113,6 +126,26 @@ export async function POST(request: NextRequest) {
   }
 
   return NextResponse.json({ status: "ok" });
+}
+
+function notifyPaidCheckout(session: Stripe.Checkout.Session) {
+  if (session.payment_status !== "paid" && session.status !== "complete") return;
+  const email = session.customer_details?.email || session.customer_email || "unknown";
+  const name = session.customer_details?.name || email.split("@")[0] || "Unknown";
+  const md = session.metadata || {};
+  const gift = md.isGift === "true";
+  notifyAdmin({
+    eventType: "Checkout",
+    userName: name,
+    userEmail: email,
+    details: {
+      sessionId: session.id,
+      sku: md.sku || "",
+      mode: session.mode || "",
+      gift: gift ? "yes" : "no",
+    },
+    actionTaken: gift ? "Gift code issued" : "Order fulfilled",
+  });
 }
 
 async function handleCheckoutCompleted(session: Stripe.Checkout.Session) {

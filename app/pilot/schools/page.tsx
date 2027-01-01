@@ -40,12 +40,10 @@ export default async function SchoolPilotPage({ searchParams }: { searchParams: 
         <div className="kc-pilot-intro">
           <p className="k-kicker">School pilots · ages 12–18</p>
           <h1 className="k-display" style={{ fontSize: "clamp(31px,4vw,52px)" }}>
-            Test decision practice with your students before you scale it.
+            Test practice with students before you scale.
           </h1>
           <p className="k-lede">
-            Start with a defined class or year group and a defined risk focus: gaming rewards, fake giveaways,
-            group-chat pressure and account takeovers. The data model is agreed with your school before any student
-            takes part.
+            Defined class and risk focus. Data model agreed before any student takes part.
           </p>
           <div className="kg-promise">
             <span>School controls student data</span><span>Data model agreed first</span><span>Cohort-level reporting</span><span>Scale / adapt / stop review</span>

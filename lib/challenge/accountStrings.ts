@@ -437,7 +437,7 @@ export const CLAIM_STRINGS: Record<UiLang, {
     securedTo: (email) => `Secured to ${email} and signed in on this device. Sign in with that email on any device to restore your access.`,
     openingChallenge: "Opening your challenge…",
     delayedHeading: "Purchase verification delayed",
-    delayedBody: "Purchase verification is taking longer than expected. Refresh this page, or contact support@konfydence.com if access still does not appear.",
+    delayedBody: "Purchase verification is taking longer than expected. Refresh this page, or use the contact form if access still does not appear.",
     retry: "Refresh and retry",
   },
   de: {
@@ -448,7 +448,7 @@ export const CLAIM_STRINGS: Record<UiLang, {
     securedTo: (email) => `Gesichert auf ${email} und auf diesem Gerät angemeldet. Melde dich mit dieser E-Mail-Adresse auf jedem Gerät an, um deinen Zugang wiederherzustellen.`,
     openingChallenge: "Deine Challenge wird geöffnet…",
     delayedHeading: "Kaufbestätigung verzögert",
-    delayedBody: "Die Kaufbestätigung dauert länger als erwartet. Lade diese Seite neu, oder wende dich an support@konfydence.com, falls der Zugang weiterhin fehlt.",
+    delayedBody: "Die Kaufbestätigung dauert länger als erwartet. Lade diese Seite neu, oder nutze das Kontaktformular, falls der Zugang weiterhin fehlt.",
     retry: "Neu laden und erneut versuchen",
   },
 };

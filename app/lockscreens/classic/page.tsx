@@ -129,8 +129,7 @@ export default function LockscreensPage() {
           <p className="k-kicker">Konfydence Lockscreens</p>
           <h1 className="k-display">The reminder, where you will actually see it.</h1>
           <p className="k-lede">
-            Scam pressure works because it catches you mid-scroll. A lock screen puts <strong>Pause. Assess. Talk.</strong> in
-            front of you before you reply, click or pay — and a fresh prompt lands every two weeks as the scams change.
+            A lock screen puts <strong>Pause. Assess. Talk.</strong> in front of you before you reply, click or pay.
           </p>
           <div className="k-actions">
             <a className="k-button" href="#pricing">See pricing</a>

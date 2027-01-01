@@ -37,8 +37,7 @@ export default function MethodologyPage() {
         <p className="k-kicker">Methodology</p>
         <h1>Measure the decision process, not just course completion.</h1>
         <p>
-          CoMaSy turns scenario choices into defined training signals. The purpose is to make behavioural
-          practice observable without pretending that a simulation score is a guarantee of real-world security performance.
+          Scenario choices become training signals. A simulation score is not a real-world guarantee.
         </p>
       </section>
 

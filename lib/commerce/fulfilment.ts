@@ -9,7 +9,7 @@
 //   Legacy rows:      a numeric Shopify order id (pre-migration)
 import { prisma } from "@/lib/prisma";
 import { generateGiftCode } from "@/lib/gift";
-import { sendTransactionalEmail, escapeHtml } from "@/lib/email";
+import { sendTransactionalEmail, escapeHtml } from "@/lib/mail";
 import { EDITION_LABELS_DE } from "@/lib/challenge/uiStrings";
 
 export type ChallengeTier = "single" | "unlimited" | "team";
@@ -141,7 +141,7 @@ export async function issueGiftCode(input: IssueGiftInput): Promise<"issued" | "
       html: `
       <div style="font-family:Georgia,'Times New Roman',serif;color:#111417;max-width:520px;">
         <p style="font-size:18px;">${input.fromName ? `${escapeHtml(input.fromName)} hat dir etwas geschenkt.` : "Jemand hat dir etwas geschenkt."}</p>
-        <p>Du hast jetzt Zugang zu <strong>${escapeHtml(editionLabelDe)}</strong> – ein kurzer, klarer Weg, um bei Betrugsversuchen sicherer zu entscheiden.</p>
+        <p>Zugang zu <strong>${escapeHtml(editionLabelDe)}</strong>.</p>
         ${note}
         <p style="margin:24px 0;">
           <a href="${redeemUrl}" style="background:#111417;color:#fffdf9;padding:12px 22px;text-decoration:none;border-radius:4px;display:inline-block;">Geschenk einlösen</a>
@@ -161,7 +161,7 @@ export async function issueGiftCode(input: IssueGiftInput): Promise<"issued" | "
     html: `
       <div style="font-family:Georgia,'Times New Roman',serif;color:#111417;max-width:520px;">
         <p style="font-size:18px;">${fromLine}</p>
-        <p>You now have access to <strong>${escapeHtml(editionLabel)}</strong> — a short, sharp way to build real scam-readiness.</p>
+        <p>You now have access to <strong>${escapeHtml(editionLabel)}</strong>.</p>
         ${note}
         <p style="margin:24px 0;">
           <a href="${redeemUrl}" style="background:#111417;color:#fffdf9;padding:12px 22px;text-decoration:none;border-radius:4px;display:inline-block;">Claim your challenge</a>

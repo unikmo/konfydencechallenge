@@ -64,10 +64,10 @@ export default function ChallengeLanding() {
       <section className="k-shell k-section" style={{ borderTop: 0, paddingTop: 72 }}>
         <p className="k-kicker">Your move. Your result.</p>
         <h1 className="k-display">
-          Think you would spot it? <span style={{ color: "var(--k-gold)" }}>There is one way to find out.</span>
+          Think you would spot it?
         </h1>
         <p className="k-lede">
-          You know the warning signs. But what would you actually do when the message feels real? Choose your world. Make the call. Discover your pressure pattern.
+          There is one way to find out. Choose your world and make the call.
         </p>
         <div className="kg-promise">
           <span>First check free</span><span>Short, realistic decisions</span><span>No account to begin</span><span>Practical feedback after every move</span>
@@ -84,7 +84,7 @@ export default function ChallengeLanding() {
             <h2 id="choose-edition" className="k-display-sm">Which message would make you hesitate?</h2>
           </div>
           <p className="k-copy">
-            Five familiar worlds. Five different kinds of pressure. Pick the situation that feels closest to your life. Your first check is free; deeper practice is optional.
+            Five worlds. Pick the closest. First check free.
           </p>
         </div>
         <div className="kg-edition-grid">

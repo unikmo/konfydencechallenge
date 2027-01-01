@@ -6,6 +6,10 @@ import {
   ensureVisitorUser,
   isGuestEmail,
 } from "@/lib/challenge/startSessionUtil";
+import { findOrCreateAccountWithFlag } from "@/lib/auth/account";
+import { issueEmailVerification } from "@/lib/auth/emailVerification";
+import { getClientIp } from "@/lib/auth/request";
+import { notifyAdmin } from "@/lib/mail/adminNotify";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -26,7 +30,8 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.redirect(new URL("/challenge/register?error=invalid", request.url));
   }
-  const registerPath = String(formData.get("lang") ?? "") === "de" ? "/de/challenge/registrieren" : "/challenge/register";
+  const lang = String(formData.get("lang") ?? "") === "de" ? "de" : "en";
+  const registerPath = lang === "de" ? "/de/challenge/registrieren" : "/challenge/register";
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const consent = String(formData.get("consent") ?? "");
   const next = safeNext(String(formData.get("next") ?? ""));
@@ -37,9 +42,6 @@ export async function POST(request: Request) {
     );
   }
 
-  // Server-side age tiering: the age screen must have been completed, under-13s
-  // cannot give an email address, and 13-15s can only register a parent or
-  // guardian who confirms they are one.
   const band = readAgeBand(request.headers.get("cookie"));
   if (!band || band === "under13" || (band === "13to15" && String(formData.get("parent") ?? "") !== "yes")) {
     return NextResponse.redirect(
@@ -76,6 +78,41 @@ export async function POST(request: Request) {
     where: { id: user.id },
     data: { email },
   });
+
+  const { account, created } = await findOrCreateAccountWithFlag(email);
+  const accountHasPlayer = await prisma.user.findFirst({
+    where: { accountId: account.id },
+    select: { id: true },
+  });
+  if (!accountHasPlayer || accountHasPlayer.id === user.id) {
+    await prisma.user.update({ where: { id: user.id }, data: { accountId: account.id } }).catch(() => {});
+  }
+
+  if (created) {
+    notifyAdmin({
+      eventType: "Registration",
+      userName: email.split("@")[0] || "Unknown",
+      userEmail: email,
+      details: { source: "challenge-register" },
+      actionTaken: `Account ${account.id} created; verification required`,
+    });
+  }
+
+  const responseHeaders = request.headers;
+  if (!account.emailVerifiedAt) {
+    const issued = await issueEmailVerification(account, getClientIp(responseHeaders), lang);
+    if (!issued.ok && issued.reason === "send_failed") {
+      console.error(JSON.stringify({ event: "register_verification_send_failed", accountId: account.id }));
+    }
+    const verifyPath = lang === "de" ? "/de/account/verify" : "/account/verify";
+    const verifyUrl = new URL(verifyPath, request.url);
+    verifyUrl.searchParams.set("email", email);
+    verifyUrl.searchParams.set("next", next);
+    if (lang === "de") verifyUrl.searchParams.set("lang", "de");
+    const response = NextResponse.redirect(verifyUrl);
+    if (!existingKfUid) response.cookies.set("kf_uid", kfUid, COOKIE_OPTIONS);
+    return response;
+  }
 
   const response = NextResponse.redirect(new URL(next, request.url));
   if (!existingKfUid) response.cookies.set("kf_uid", kfUid, COOKIE_OPTIONS);
