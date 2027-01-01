@@ -10,6 +10,7 @@ import { findOrCreateAccountWithFlag } from "@/lib/auth/account";
 import { issueEmailVerification } from "@/lib/auth/emailVerification";
 import { getClientIp } from "@/lib/auth/request";
 import { notifyAdmin } from "@/lib/mail/adminNotify";
+import { canonicalUrl } from "@/lib/appUrl";
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   try {
     formData = await request.formData();
   } catch {
-    return NextResponse.redirect(new URL("/challenge/register?error=invalid", request.url));
+    return NextResponse.redirect(canonicalUrl("/challenge/register?error=invalid"));
   }
   const lang = String(formData.get("lang") ?? "") === "de" ? "de" : "en";
   const registerPath = lang === "de" ? "/de/challenge/registrieren" : "/challenge/register";
@@ -38,14 +39,14 @@ export async function POST(request: Request) {
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || consent !== "yes") {
     return NextResponse.redirect(
-      new URL(registerPath + "?error=invalid&next=" + encodeURIComponent(next), request.url)
+      canonicalUrl(registerPath + "?error=invalid&next=" + encodeURIComponent(next))
     );
   }
 
   const band = readAgeBand(request.headers.get("cookie"));
   if (!band || band === "under13" || (band === "13to15" && String(formData.get("parent") ?? "") !== "yes")) {
     return NextResponse.redirect(
-      new URL(registerPath + "?error=age&next=" + encodeURIComponent(next), request.url),
+      canonicalUrl(registerPath + "?error=age&next=" + encodeURIComponent(next)),
       303
     );
   }
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
 
   if (existingEmailUser && existingEmailUser.id !== user.id) {
     const response = NextResponse.redirect(
-      new URL(registerPath + "?error=already-used&next=" + encodeURIComponent(next), request.url)
+      canonicalUrl(registerPath + "?error=already-used&next=" + encodeURIComponent(next))
     );
     if (!existingKfUid) response.cookies.set("kf_uid", kfUid, COOKIE_OPTIONS);
     return response;
@@ -70,7 +71,7 @@ export async function POST(request: Request) {
 
   if (!isGuestEmail(user.email) && user.email !== email) {
     return NextResponse.redirect(
-      new URL(registerPath + "?error=already-used&next=" + encodeURIComponent(next), request.url)
+      canonicalUrl(registerPath + "?error=already-used&next=" + encodeURIComponent(next))
     );
   }
 
@@ -105,7 +106,7 @@ export async function POST(request: Request) {
       console.error(JSON.stringify({ event: "register_verification_send_failed", accountId: account.id }));
     }
     const verifyPath = lang === "de" ? "/de/account/verify" : "/account/verify";
-    const verifyUrl = new URL(verifyPath, request.url);
+    const verifyUrl = canonicalUrl(verifyPath);
     verifyUrl.searchParams.set("email", email);
     verifyUrl.searchParams.set("next", next);
     if (lang === "de") verifyUrl.searchParams.set("lang", "de");
@@ -114,7 +115,7 @@ export async function POST(request: Request) {
     return response;
   }
 
-  const response = NextResponse.redirect(new URL(next, request.url));
+  const response = NextResponse.redirect(canonicalUrl(next));
   if (!existingKfUid) response.cookies.set("kf_uid", kfUid, COOKIE_OPTIONS);
   return response;
 }

@@ -6,10 +6,10 @@ import { consumeRateLimit, rateLimitKey } from "./rateLimit";
 import { markEmailVerified } from "./account";
 import { normalizeEmail } from "./email";
 import type { UiLang } from "@/lib/challenge/uiStrings";
+import { canonicalBaseUrl } from "@/lib/appUrl";
 
 const CODE_TTL_MS = 30 * 60 * 1000;
 const MAX_ATTEMPTS = 5;
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://konfydence.com";
 
 function pepper(): string {
   return process.env.AUTH_SECRET || process.env.DATABASE_URL || "kf-fallback-pepper";
@@ -69,7 +69,7 @@ export async function issueEmailVerification(
 
   const de = lang === "de";
   const verifyPath = de ? "/de/account/verify" : "/account/verify";
-  const link = `${APP_URL}${verifyPath}/link?token=${encodeURIComponent(linkToken)}${de ? "&lang=de" : ""}`;
+  const link = `${canonicalBaseUrl()}${verifyPath}/link?token=${encodeURIComponent(linkToken)}${de ? "&lang=de" : ""}`;
   const subject = de ? "Bestätige deine Konfydence-E-Mail" : "Confirm your Konfydence email";
   const html = de
     ? `<div style="font-family:Georgia,'Times New Roman',serif;color:#111417;max-width:520px;">

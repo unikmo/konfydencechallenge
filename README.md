@@ -123,7 +123,7 @@ Hosting: self-managed Host Europe VPS (Next.js + Prisma + local PostgreSQL + Cad
 
 ### Deploy notes
 
-1. Set env vars listed in `.env.example` (names only there). Required for mail: `SMTP_USER`, `SMTP_PASSWORD`, `ADMIN_NOTIFY_EMAIL`. Defaults: `SMTP_HOST=mail.konfydence.com`, `SMTP_PORT=465`, `MAIL_FROM=Konfydence <noreply@konfydence.com>`, `MAIL_TRANSPORT=smtp`.
+1. Set env vars listed in `.env.example` (names only there). Required for mail: `SMTP_USER`, `SMTP_PASSWORD`, `ADMIN_NOTIFY_EMAIL`. Defaults: `SMTP_HOST=mail.konfydence.com`, `SMTP_PORT=465`, `SMTP_FALLBACK_PORT=587`, `MAIL_FROM=Konfydence <noreply@konfydence.com>`, `MAIL_TRANSPORT=smtp`.
 2. `SMTP_*` falls back to legacy `CONTACT_SMTP_*` if those are already on the server.
 3. `MAIL_TRANSPORT=resend` or `mailgun` is optional. SMTP works without Resend or Brevo keys.
 4. Run `npx prisma migrate deploy` so `EmailVerification` exists and existing accounts are marked verified.

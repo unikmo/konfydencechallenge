@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { classifyScenarioResponse } from "@/lib/comasyMetrics";
+import { canonicalUrl } from "@/lib/appUrl";
 
 const answerKey = (value: string): value is "A" | "B" | "C" => ["A", "B", "C"].includes(value);
 
@@ -29,11 +30,11 @@ export async function POST(request: NextRequest) {
   try {
     await prisma.comasyResponse.create({ data: { organizationId: participant.organizationId, campaignId, participantId: participant.id, scenarioId, selectedAnswerKey, score, pause: classified.pause, verification: classified.verification, impulse: classified.impulse, hackKey: scenario.hackKey || "K" } });
   } catch {
-    return NextResponse.redirect(new URL(`/comasy/practice/${token}?campaign=${campaignId}`, request.url), 303);
+    return NextResponse.redirect(canonicalUrl(`/comasy/practice/${token}?campaign=${campaignId}`), 303);
   }
 
   const responseCount = await prisma.comasyResponse.count({ where: { participantId: participant.id, campaignId } });
   await prisma.comasyParticipant.update({ where: { id: participant.id }, data: { status: responseCount >= scenarioIds.length ? "COMPLETED" : "ACTIVE", onboardedAt: participant.status === "INVITED" ? new Date() : undefined, completedAt: responseCount >= scenarioIds.length ? new Date() : null } });
 
-  return NextResponse.redirect(new URL(`/comasy/practice/${token}?campaign=${campaignId}&feedback=1`, request.url), 303);
+  return NextResponse.redirect(canonicalUrl(`/comasy/practice/${token}?campaign=${campaignId}&feedback=1`), 303);
 }

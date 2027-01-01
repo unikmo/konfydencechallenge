@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { SCAM_SAFETY_RESOURCE_MAP } from "@/lib/scamSafetyResources";
+import { canonicalUrl } from "@/lib/appUrl";
 
 function safeFilename(value: string) {
   return value.replace(/[^a-zA-Z0-9._-]+/g, "-").replace(/^-+|-+$/g, "");
@@ -30,14 +31,14 @@ export async function GET(request: NextRequest) {
   }
 
   if (preview) {
-    return NextResponse.redirect(new URL(resource.previewPath, request.url), 307);
+    return NextResponse.redirect(canonicalUrl(resource.previewPath), 307);
   }
 
   // The Emergency Scam Protocol now ships as a static file — serve it directly
   // instead of proxying Google Drive (which broke when the Drive share lapsed).
   if (resource.kind === "protocol") {
     return NextResponse.redirect(
-      new URL("/resources/konfydence-emergency-scam-protocol.pdf", request.url),
+      canonicalUrl("/resources/konfydence-emergency-scam-protocol.pdf"),
       308
     );
   }

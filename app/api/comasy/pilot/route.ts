@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
-import { sendTransactionalEmail } from "@/lib/mail";
+import { enqueueMail } from "@/lib/mail";
 import { notifyAdmin } from "@/lib/mail/adminNotify";
+import { canonicalUrl } from "@/lib/appUrl";
 
 const value = (form: FormData, key: string) => String(form.get(key) ?? "").trim();
 const safe = (s: string) => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -17,13 +18,13 @@ export async function POST(request: NextRequest) {
   // one — /de/comasy/pilotprojekt posts here with a hidden lang=de field.
   const pilotFormUrl = preLang === "de" ? "/de/comasy/pilotprojekt" : "/comasy/pilot";
   const { allowed } = rateLimit(`comasy-pilot:${getClientIp(request)}`, 5, 10 * 60_000);
-  if (!allowed) return NextResponse.redirect(new URL(`${pilotFormUrl}?error=rate`, request.url), 303);
+  if (!allowed) return NextResponse.redirect(canonicalUrl(`${pilotFormUrl}?error=rate`), 303);
   const form = await request.formData();
   const lang = value(form, "lang") === "de" ? "de" : "en";
   const formUrl = lang === "de" ? (value(form, "audience") === "school" ? "/de/pilot/schulen" : "/de/comasy/pilotprojekt") : value(form, "audience") === "school" ? "/pilot/schools" : "/comasy/pilot";
   const firstName=value(form,"firstName"), lastName=value(form,"lastName"), workEmail=value(form,"workEmail").toLowerCase(), organizationName=value(form,"organization"), role=value(form,"role"), organizationSize=value(form,"organizationSize"), primaryObjective=value(form,"primaryObjective");
   if (!firstName || !lastName || !organizationName || !validEmail(workEmail) || !role || !organizationSize || !primaryObjective || value(form,"consent")!=="yes") {
-    return NextResponse.redirect(new URL(`${formUrl}?error=validation`, request.url), 303);
+    return NextResponse.redirect(canonicalUrl(`${formUrl}?error=validation`), 303);
   }
 
   const isSchool=value(form,"audience")==="school";
@@ -76,14 +77,12 @@ export async function POST(request: NextRequest) {
     },
     actionTaken: `Stored in DB as ComasyLead #${lead.id}`,
   });
-  void sendTransactionalEmail({
+  enqueueMail({
     to: workEmail,
     subject: lang === "de" ? (isSchool ? "Deine Schul-Pilotanfrage ist da" : "Deine CoMaSy-Pilotanfrage ist da") : isSchool ? "Your school pilot request is in" : "Your CoMaSy pilot request is in",
     html: customerHtml,
     tags: ["konfydence", "comasy-pilot"],
-  }).catch(() => {
-    console.error(JSON.stringify({ event: "pilot_customer_mail_failed", leadId: lead.id }));
   });
   console.log("CoMaSy pilot request recorded", { leadId: lead.id, organizationId: organization.id });
-  return NextResponse.redirect(new URL(`/comasy/pilot/thank-you?org=${encodeURIComponent(organizationName)}${lang === "de" ? "&lang=de" : ""}`, request.url),303);
+  return NextResponse.redirect(canonicalUrl(`/comasy/pilot/thank-you?org=${encodeURIComponent(organizationName)}${lang === "de" ? "&lang=de" : ""}`),303);
 }

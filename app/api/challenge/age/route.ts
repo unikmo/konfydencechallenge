@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { AGE_BAND_COOKIE, AGE_BAND_MAX_AGE_SECONDS, ageBandFromBirthMonth, readAgeBand } from "@/lib/challenge/ageGate";
+import { canonicalUrl } from "@/lib/appUrl";
 
 const safePath = (value: string | null) =>
   value && value.startsWith("/") && !value.startsWith("//") ? value : null;
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
   try {
     formData = await request.formData();
   } catch {
-    return NextResponse.redirect(new URL("/challenge/register", request.url), 303);
+    return NextResponse.redirect(canonicalUrl("/challenge/register"), 303);
   }
   const lang = String(formData.get("lang") ?? "") === "de" ? "de" : "en";
   const registerPath = lang === "de" ? "/de/challenge/registrieren" : "/challenge/register";
@@ -22,13 +23,13 @@ export async function POST(request: Request) {
   const withError = (path: string) => `${path}${path.includes("?") ? "&" : "?"}ageError=1`;
 
   if (readAgeBand(request.headers.get("cookie"))) {
-    return NextResponse.redirect(new URL(returnTo, request.url), 303);
+    return NextResponse.redirect(canonicalUrl(returnTo), 303);
   }
 
   const band = ageBandFromBirthMonth(Number(formData.get("month")), Number(formData.get("year")));
-  if (!band) return NextResponse.redirect(new URL(withError(returnTo), request.url), 303);
+  if (!band) return NextResponse.redirect(canonicalUrl(withError(returnTo)), 303);
 
-  const response = NextResponse.redirect(new URL(returnTo, request.url), 303);
+  const response = NextResponse.redirect(canonicalUrl(returnTo), 303);
   response.cookies.set(AGE_BAND_COOKIE, band, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { canonicalUrl } from "@/lib/appUrl";
 
 const NOINDEX = "noindex, nofollow, noarchive";
 
@@ -75,11 +76,8 @@ function gateAdmin(request: NextRequest): NextResponse {
 // signed tenant session and never pass through the admin gate.
 export function proxy(request: NextRequest) {
   if (requestHost(request) === "www.konfydence.com") {
-    const url = request.nextUrl.clone();
-    url.protocol = "https:";
-    url.hostname = "konfydence.com";
-    url.port = "";
-    return NextResponse.redirect(url, 301);
+    const path = `${request.nextUrl.pathname}${request.nextUrl.search}`;
+    return NextResponse.redirect(canonicalUrl(path), 301);
   }
 
   const pathname = request.nextUrl.pathname;

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { sendTransactionalEmail, escapeHtml } from "@/lib/mail";
+import { enqueueMail, escapeHtml } from "@/lib/mail";
 import { notifyAdmin } from "@/lib/mail/adminNotify";
 import { computeQuote, formatMoney, TIER_CONFIG, UNIT_LABELS_DE, type Tier, type ScreenCount, type Cadence, type LsLang } from "@/lib/lockscreens/pricing";
 import { generatePoNumber, generateTenantToken, generateAdminToken } from "@/lib/lockscreens/po";
@@ -160,13 +160,11 @@ export async function createLockscreenOrder(input: CreateOrderInput): Promise<Cr
     actionTaken: `Stored in DB as LockscreenOrder #${order.id} (${poNumber})`,
   });
 
-  void sendTransactionalEmail({
+  enqueueMail({
     to: contactEmail,
     subject: lang === "de" ? `Konfydence Lockscreens – Bestellung ${poNumber}` : `Konfydence Lockscreens — Purchase order ${poNumber}`,
     tags: ["lockscreens", `${tier}-po`],
     html: emailHtml,
-  }).catch(() => {
-    console.error(JSON.stringify({ event: "lockscreen_po_mail_failed", orderId: order.id }));
   });
 
   return { id: order.id, poNumber, poUrl, adminUrl };
