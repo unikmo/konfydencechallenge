@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { canonicalUrl } from "@/lib/appUrl";
 
 // Gated by proxy.ts (matcher includes /api/admin/:path*) -- Basic Auth only,
 // same as the rest of the internal Konfydence OS. This is the manual flip
@@ -24,5 +25,5 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     await prisma.lockscreenOrder.update({ where: { id }, data: { status: "confirmed" } });
   }
 
-  return NextResponse.redirect(new URL(`/admin/lockscreens/orders/${id}`, request.url), 303);
+  return NextResponse.redirect(canonicalUrl(`/admin/lockscreens/orders/${id}`), 303);
 }

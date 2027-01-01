@@ -2,6 +2,7 @@ import { randomBytes } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCustomerOrganizationId } from "@/lib/comasyAuth";
+import { canonicalUrl } from "@/lib/appUrl";
 
 import { STUDENT_ALIAS_DOMAIN } from "@/lib/comasyStudents";
 import {
@@ -19,14 +20,14 @@ const optional = (form: FormData, key: string) => text(form, key) || null;
 function redirect(request: NextRequest, view: string, notice?: string) {
   const lang = request.cookies.get("kf_lang")?.value === "de" ? "&lang=de" : "";
   const extra = notice ? `&notice=${encodeURIComponent(notice)}` : "";
-  return NextResponse.redirect(new URL(`/comasy/dashboard?view=${encodeURIComponent(view)}${lang}${extra}`, request.url), 303);
+  return NextResponse.redirect(canonicalUrl(`/comasy/dashboard?view=${encodeURIComponent(view)}${lang}${extra}`), 303);
 }
 
 const snapshotOf = (value: unknown) => JSON.stringify(value);
 
 export async function POST(request: NextRequest) {
   const organizationId = await getCustomerOrganizationId();
-  if (!organizationId) return NextResponse.redirect(new URL(`/comasy/dashboard/login${request.cookies.get("kf_lang")?.value === "de" ? "?lang=de" : ""}`, request.url), 303);
+  if (!organizationId) return NextResponse.redirect(canonicalUrl(`/comasy/dashboard/login${request.cookies.get("kf_lang")?.value === "de" ? "?lang=de" : ""}`), 303);
   const form = await request.formData();
   const action = text(form, "action");
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { handleChallengeStart } from "@/lib/challenge/startHandler";
+import { canonicalUrl } from "@/lib/appUrl";
 
 // Stage 4 complete (2026-09-12): every edition now has a seeded German
 // scenario bank — see data/scenarios-de/README.md. Kept as an explicit
@@ -12,7 +13,7 @@ export async function GET(request: NextRequest, props: { params: Promise<{ editi
   const edition = (params.edition ?? "").toLowerCase();
 
   if (!GERMAN_EDITIONS.has(edition)) {
-    return NextResponse.redirect(new URL(`/de/challenge?bald=${edition}`, request.url));
+    return NextResponse.redirect(canonicalUrl(`/de/challenge?bald=${edition}`));
   }
 
   return handleChallengeStart(request, edition, { basePath: "/de/challenge", lang: "de" });

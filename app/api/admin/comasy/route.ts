@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { hashAccessCode } from "@/lib/comasyAuth";
+import { canonicalUrl } from "@/lib/appUrl";
 
 const text = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 const opt = (f: FormData, k: string) => text(f, k) || null;
@@ -8,7 +9,7 @@ const int = (f: FormData, k: string) => Number.parseInt(text(f, k) || "0", 10) |
 const date = (f: FormData, k: string) => opt(f, k) ? new Date(text(f, k)) : null;
 
 function back(request: NextRequest, view: string) {
-  return NextResponse.redirect(new URL(`/admin?view=${encodeURIComponent(view)}`, request.url), 303);
+  return NextResponse.redirect(canonicalUrl(`/admin?view=${encodeURIComponent(view)}`), 303);
 }
 
 export async function POST(request: NextRequest) {

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { clampTo0to4 } from "@/lib/scoring/scoringEngine";
 import { advanceChallengeSession } from "@/lib/challenge/sessionGenerator";
+import { canonicalUrl } from "@/lib/appUrl";
 
 type AnswerKey = "A" | "B" | "C";
 const ANSWER_KEYS = new Set<AnswerKey>(["A", "B", "C"]);
@@ -44,7 +45,7 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
     return NextResponse.json({ error: "Challenge card mismatch" }, { status: 400 });
   }
   if (card.answered) {
-    return NextResponse.redirect(new URL(`/challenge/session/${sessionId}/feedback`, req.url));
+    return NextResponse.redirect(canonicalUrl(`/challenge/session/${sessionId}/feedback`));
   }
 
   const answers: Record<AnswerKey, string> = {
@@ -69,5 +70,5 @@ export async function POST(req: Request, props: { params: Promise<{ sessionId: s
     score: clampTo0to4(scores[selectedAnswerKey]),
   });
 
-  return NextResponse.redirect(new URL(`/challenge/session/${sessionId}/feedback`, req.url));
+  return NextResponse.redirect(canonicalUrl(`/challenge/session/${sessionId}/feedback`));
 }

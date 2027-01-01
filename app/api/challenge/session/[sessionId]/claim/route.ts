@@ -8,6 +8,7 @@ import { sendChallengeResultEmail } from "@/lib/challenge/sendResultEmail";
 import { isGuestEmail } from "@/lib/challenge/startSessionUtil";
 import { readAgeBand } from "@/lib/challenge/ageGate";
 import { notifyAdmin } from "@/lib/mail/adminNotify";
+import { canonicalUrl } from "@/lib/appUrl";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest, props: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await props.params;
-  const resultsUrl = new URL(`/challenge/session/${sessionId}/results`, request.url);
+  const resultsUrl = canonicalUrl(`/challenge/session/${sessionId}/results`);
 
   let form: FormData;
   try {
@@ -99,7 +100,7 @@ export async function POST(request: NextRequest, props: { params: Promise<{ sess
       console.error(JSON.stringify({ event: "claim_verification_send_failed", accountId: account.id }));
     }
     const verifyPath = lang === "de" ? "/de/account/verify" : "/account/verify";
-    const verifyUrl = new URL(verifyPath, request.url);
+    const verifyUrl = canonicalUrl(verifyPath);
     verifyUrl.searchParams.set("email", email);
     verifyUrl.searchParams.set("next", `/challenge/session/${sessionId}/results`);
     if (lang === "de") verifyUrl.searchParams.set("lang", "de");

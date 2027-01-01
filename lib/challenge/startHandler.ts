@@ -5,6 +5,7 @@ import type { ChallengeMode } from "@/lib/challenge/sessionGenerator";
 import { createChallengeSessionForVisitor } from "@/lib/challenge/startSessionUtil";
 import { resolveChallengePlayer, hasEditionAccess } from "@/lib/challenge/resolvePlayer";
 import { KF_UID_COOKIE, KF_UID_COOKIE_OPTIONS } from "@/lib/challenge/kfUidCookie";
+import { canonicalUrl } from "@/lib/appUrl";
 
 // Shared by app/challenge/[edition]/start and app/de/challenge/[edition]/start —
 // the only differences per locale are the base path (so "resume"/gating
@@ -16,7 +17,7 @@ export const EDITIONS = new Set<string>(Object.keys(EDITION_LABELS));
 const FREE_DIAGNOSTIC_ROUNDS = 2;
 
 function go(request: NextRequest, destination: string, kfUidToSet: string | null) {
-  const response = NextResponse.redirect(new URL(destination, request.url));
+  const response = NextResponse.redirect(canonicalUrl(destination));
   if (kfUidToSet) response.cookies.set(KF_UID_COOKIE, kfUidToSet, KF_UID_COOKIE_OPTIONS);
   return response;
 }
@@ -28,7 +29,7 @@ export async function handleChallengeStart(
 ): Promise<NextResponse> {
   const raw = rawEdition.toLowerCase();
   if (!EDITIONS.has(raw)) {
-    return NextResponse.redirect(new URL(opts.basePath === "/de/challenge" ? "/de/challenge" : "/challenge", request.url));
+    return NextResponse.redirect(canonicalUrl(opts.basePath === "/de/challenge" ? "/de/challenge" : "/challenge"));
   }
   const edition = raw as ChallengeEdition;
   const mode: ChallengeMode = request.nextUrl.searchParams.get("mode") === "diagnostic" ? "diagnostic" : "full";

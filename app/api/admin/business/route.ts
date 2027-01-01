@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getStripe } from "@/lib/stripe/client";
+import { canonicalUrl } from "@/lib/appUrl";
 
 // Basic-Auth gated via proxy.ts (matcher /api/admin/:path*). Actions for the
 // business dashboard at /admin/business — Konfydence-specific fulfilment
@@ -10,7 +11,7 @@ export async function POST(request: NextRequest) {
   const form = await request.formData();
   const action = String(form.get("action") ?? "");
   const view = String(form.get("view") ?? "overview");
-  const back = new URL(`/admin/business?view=${encodeURIComponent(view)}`, request.url);
+  const back = canonicalUrl(`/admin/business?view=${encodeURIComponent(view)}`);
 
   try {
     switch (action) {

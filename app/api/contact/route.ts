@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { rateLimit, getClientIp } from "@/lib/rateLimit";
-import { sendMail } from "@/lib/mail";
+import { enqueueMail } from "@/lib/mail";
 import { notifyAdmin, type AdminEventType } from "@/lib/mail/adminNotify";
 
 export const runtime = "nodejs";
@@ -41,14 +41,6 @@ async function persistInquiry(payload: {
   } catch (error) {
     console.error("contact-inquiry-persist-failed", error);
     return null;
-  }
-}
-
-async function markSmtpStatus(id: string, smtpStatus: "sent" | "not-configured" | "failed") {
-  try {
-    await prisma.contactInquiry.update({ where: { id }, data: { smtpStatus } });
-  } catch (error) {
-    console.error("contact-inquiry-smtp-status-failed", error);
   }
 }
 
@@ -103,15 +95,12 @@ export async function POST(request: NextRequest) {
       actionTaken: `Stored in DB as ContactInquiry #${inquiryId}`,
     });
 
-    void sendMail({
+    enqueueMail({
       to: payload.email,
       subject: "We received your Konfydence message",
       html: `<p>Thanks. We have your message and will reply by email.</p>`,
       text: "Thanks. We have your message and will reply by email.",
       tags: ["contact", "ack"],
-    }).then((ok) => markSmtpStatus(inquiryId, ok ? "sent" : "failed")).catch(() => {
-      console.error(JSON.stringify({ event: "contact_ack_failed", inquiryId }));
-      void markSmtpStatus(inquiryId, "failed");
     });
 
     return NextResponse.json({ success: true });
